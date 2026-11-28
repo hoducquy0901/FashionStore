@@ -1,5 +1,10 @@
 # FashionStore
 
+## Build và chạy sau mỗi lần chỉnh sửa
+
+- Sau mỗi lần chỉnh sửa dự án, build lại và khởi động ứng dụng bằng Docker Compose (`docker compose build` rồi `docker compose up -d`) để xác nhận ứng dụng chạy được.
+- Không đọc hoặc sử dụng dữ liệu/dịch vụ thật trong quá trình xác minh; không kết nối database production và không gọi dịch vụ thanh toán thật.
+
 ## Quy tắc bắt buộc khi thay đổi dự án
 
 - Không tự ý sửa cấu trúc entity hoặc ERD của dự án. Không thêm, xóa, đổi tên entity, field, quan hệ, bảng, cột, khóa hay ràng buộc dữ liệu khi chưa được người dùng yêu cầu rõ ràng.

@@ -1,7 +1,15 @@
+FROM node:22-alpine AS frontend
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend ./
+RUN npm run build
+
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /workspace
 COPY pom.xml .
 COPY src ./src
+COPY --from=frontend /frontend/dist ./src/main/resources/static/vue
 RUN mvn -B clean package -DskipTests
 
 FROM eclipse-temurin:17-jre

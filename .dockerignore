@@ -2,6 +2,7 @@
 .gitignore
 .env
 target
+frontend/node_modules
 .mvn/wrapper/maven-wrapper.jar
 *.iml
 .idea
