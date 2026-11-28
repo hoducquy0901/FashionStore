@@ -16,12 +16,11 @@ public final class OrderLabels {
         Map<String, String> s = new LinkedHashMap<>();
         s.put("PENDING", "Chờ xác nhận");
         s.put("CONFIRMED", "Đã xác nhận");
-        s.put("PREPARING", "Đang chuẩn bị hàng");
-        s.put("SHIPPING", "Đang giao");
-        s.put("COMPLETED", "Hoàn thành");
+        s.put("PACKING COMPLETE", "Đơn đã đóng");
+        s.put("SHIPPED", "Đã bàn giao");
         s.put("CANCELLED", "Đã hủy");
         s.put("RETURNED", "Đã trả hàng");
-        s.put("TROUBLESHOOTING", "Đang xử lý lỗi");
+        s.put("TROUBLESHOOTING", "Xử lý đơn lỗi");
         ORDER_STATUS = Collections.unmodifiableMap(s);
 
         Map<String, String> m = new LinkedHashMap<>();

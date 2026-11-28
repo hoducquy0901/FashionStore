@@ -1,0 +1,29 @@
+.handover-page { max-width: 1200px; }
+.handover-page-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.handover-page-heading .section-title { margin: 0; }
+.handover-current { margin: 18px 0; }
+.handover-current-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.handover-current-heading h3 { margin: 4px 0 0; font-size: 1.35rem; }
+.handover-count { font-weight: 700; font-size: 1.1rem; }
+.handover-scan-label, .handover-export-form label { display: block; font-weight: 700; margin-bottom: 8px; }
+.handover-scan-label { margin-top: 18px; }
+.handover-scan-form { margin-top: 0; }
+.handover-scan-control { display: flex; gap: 9px; }
+.handover-scan-control input { flex: 1; min-width: 0; font-size: 1.1rem; padding: 12px; border: 1px solid #aaa; border-radius: 6px; }
+.handover-scan-form small { display: block; color: #666; margin-top: 8px; }
+.handover-complete-form { display: flex; justify-content: flex-end; margin-top: 14px; }
+.handover-export-form { display: flex; align-items: end; gap: 8px; }
+.handover-export-form label { margin: 0; }
+.handover-export-form input { padding: 9px 10px; border: 1px solid #ccc; border-radius: 6px; }
+.handover-list-title { margin-top: 28px; }
+.handover-batches { display: grid; gap: 12px; margin: 12px 0; }
+.handover-batch { border: 1px solid #ddd; border-radius: 8px; background: #fff; overflow: hidden; }
+.handover-batch summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; }
+.handover-batch-title { display: flex; align-items: center; gap: 10px; }
+.handover-batch-title strong { font-size: 1.1rem; }
+.handover-table { min-width: 1000px; }
+.handover-items { white-space: pre-line; min-width: 220px; }
+@media (max-width: 760px) {
+    .handover-page-heading, .handover-scan-control, .handover-export-form { flex-direction: column; align-items: stretch; }
+    .handover-export-form button { width: 100%; }
+}

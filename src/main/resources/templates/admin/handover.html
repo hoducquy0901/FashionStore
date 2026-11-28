@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bàn giao đơn hàng - FashionStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/handover.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<div th:replace="~{fragments/admin-nav :: nav('handover')}"></div>
+
+<main class="container handover-page">
+    <div class="handover-page-heading">
+        <h2 class="section-title">Bàn giao đơn hàng</h2>
+        <form th:action="@{/admin/handover/export}" method="get" class="handover-export-form">
+            <label for="handover-export-date">Ngày bàn giao</label>
+            <input id="handover-export-date" type="date" name="date" th:value="${handoverDate}" required>
+            <button type="submit" class="btn">Xuất file Excel</button>
+        </form>
+    </div>
+    <div class="flash flash-ok" th:if="${handoverMessage}" th:text="${handoverMessage}"></div>
+    <div class="flash flash-err" th:if="${handoverError}" th:text="${handoverError}"></div>
+
+    <section class="handover-current box">
+        <div class="handover-current-heading">
+            <div>
+                <small>Đợt bàn giao hiện tại</small>
+                <h3 th:text="${handoverPage.activeBatchCode}">HO202611270001</h3>
+            </div>
+            <span class="handover-count"
+                  th:text="${handoverPage.activeBatchCount + ' / ' + handoverPage.batchLimit + ' đơn'}">0 / 50 đơn</span>
+        </div>
+
+        <label class="handover-scan-label" for="handover-order-code">Quét hoặc nhập mã đơn hàng</label>
+        <form th:action="@{/admin/handover/scan}" method="post" class="handover-scan-form">
+            <div class="handover-scan-control">
+                <input id="handover-order-code" name="orderCode" type="text" autocomplete="off" autofocus required
+                       th:disabled="${handoverPage.batchFull}"
+                       placeholder="Đặt con trỏ tại đây rồi quét mã đơn">
+                <button type="submit" class="btn" th:disabled="${handoverPage.batchFull}">Thêm vào đợt</button>
+            </div>
+            <small>Chỉ nhận đơn ở trạng thái Đơn đã đóng. Mỗi đợt tối đa 50 đơn.</small>
+        </form>
+
+        <form th:action="@{/admin/handover/complete}" method="post" class="handover-complete-form"
+              onsubmit="return confirm('Hoàn thành đợt bàn giao này?');">
+            <button type="submit" class="btn btn-outline" th:disabled="${handoverPage.activeBatchCount == 0}">
+                Hoàn thành bàn giao
+            </button>
+        </form>
+    </section>
+
+    <h3 class="handover-list-title">Các đơn đã quét hôm nay</h3>
+    <p class="empty" th:if="${#lists.isEmpty(handoverPage.batches)}">Chưa có đơn nào được thêm vào đợt bàn giao hôm nay.</p>
+
+    <section class="handover-batches" th:each="batch : ${handoverPage.batches}">
+        <details class="handover-batch" th:open="${batch.batchCode == handoverPage.activeBatchCode}">
+            <summary>
+                <span class="handover-batch-title">
+                    <strong th:text="${batch.batchCode}">HO202611270001</strong>
+                    <span class="tag" th:text="${batch.completed} ? 'Đã hoàn thành' : 'Đang mở'">Đang mở</span>
+                </span>
+                <span th:text="${#lists.size(batch.orders) + ' đơn'}">0 đơn</span>
+            </summary>
+            <div class="table-wrap">
+                <table class="cart-table handover-table">
+                    <thead>
+                    <tr><th>Mã đơn</th><th>Thời điểm</th><th>Người nhận</th><th>Điện thoại</th>
+                        <th>Sản phẩm / SKU / SL</th><th>Thanh toán</th><th>Tổng tiền</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="order : ${batch.orders}">
+                        <td><a class="link" th:href="@{/admin/orders/{code}(code=${order.orderCode})}"
+                               th:text="${order.orderCode}">FS...</a></td>
+                        <td th:text="${order.handedOverAtText}">27/11/2026</td>
+                        <td>
+                            <b th:text="${order.receiverName}">Người nhận</b><br>
+                            <small th:text="${order.address}">Địa chỉ</small>
+                        </td>
+                        <td th:text="${order.phone}">090...</td>
+                        <td class="handover-items" th:text="${order.items}">SKU x1</td>
+                        <td th:text="${paymentMethodLabels.get(order.paymentMethod)}">COD</td>
+                        <td th:text="${#numbers.formatDecimal(order.amount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </section>
+</main>
+
+<footer class="footer">© 2026 FashionStore</footer>
+<script th:src="@{/js/admin.js}"></script>
+<script>
+    const handoverCodeInput = document.getElementById('handover-order-code');
+    if (handoverCodeInput && !handoverCodeInput.disabled) {
+        handoverCodeInput.focus();
+        handoverCodeInput.select();
+    }
+</script>
+</body>
+</html>

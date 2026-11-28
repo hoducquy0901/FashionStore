@@ -12,6 +12,8 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     List<Product> findTop8ByStatusOrderByCreatedAtDesc(String status);
     List<Product> findByCategoryIdAndStatus(Integer categoryId, String status);
 
+    boolean existsByCategoryId(Integer categoryId);
+
     @Query("select p from Product p where (:status = '' or p.status = :status) "
             + "and (:keyword = '' or lower(p.productName) like lower(concat('%', :keyword, '%')) "
             + "or lower(coalesce(p.brand, '')) like lower(concat('%', :keyword, '%'))) "

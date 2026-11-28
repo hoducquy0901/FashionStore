@@ -37,9 +37,9 @@ public class OrderManagementService {
 	public static final int UNPAID_EXPIRY_MINUTES = 30;
 
 	private static final Map<String, List<String>> TRANSITIONS = Map.of("PENDING", List.of("CONFIRMED", "CANCELLED"),
-			"CONFIRMED", List.of("PREPARING", "CANCELLED", "TROUBLESHOOTING"), "PREPARING", List.of("SHIPPING", "CANCELLED"), "SHIPPING",
-			List.of("COMPLETED", "RETURNED"), "COMPLETED", List.of("RETURNED"), "CANCELLED", List.of(), "RETURNED",
-			List.of(), "TROUBLESHOOTING", List.of());
+			"CONFIRMED", List.of("PACKING COMPLETE", "CANCELLED", "TROUBLESHOOTING"),
+			"PACKING COMPLETE", List.of("SHIPPED", "CANCELLED"), "SHIPPED", List.of("RETURNED"),
+			"CANCELLED", List.of(), "RETURNED", List.of(), "TROUBLESHOOTING", List.of());
 
 	private final OrdersRepository orderRepository;
 	private final OrderDetailRepository orderDetailRepository;
@@ -238,7 +238,7 @@ public class OrderManagementService {
 				payment.setPaymentStatus("FAILED");
 			}
 		}
-		case "SHIPPING" -> {
+		case "SHIPPED" -> {
 			// Hàng rời kho: trừ tồn thật, bỏ giữ chỗ
 			for (OrderDetail d : details) {
 				Integer vid = d.getVariant().getVariantId();
@@ -246,6 +246,12 @@ public class OrderManagementService {
 					throw new OrderException("Kho không đủ hàng để xuất cho sản phẩm \""
 							+ d.getVariant().getProduct().getProductName() + "\"");
 				}
+			}
+			// Ghi nhận COD khi đơn được bàn giao.
+			if (payment != null && "COD".equals(payment.getPaymentMethod())
+					&& !"SUCCESS".equals(payment.getPaymentStatus())) {
+				payment.setPaymentStatus("SUCCESS");
+				payment.setPaidAt(LocalDateTime.now());
 			}
 		}
 		case "RETURNED" -> {
@@ -255,14 +261,6 @@ public class OrderManagementService {
 				inventoryRepository.restock(vid, d.getQuantity());
 				inventoryService.recordMovement(vid, actorId, InventoryConstants.TX_RETURN, d.getQuantity(),
 						"Hàng trả về kho, đơn " + order.getOrderCode());
-			}
-		}
-		case "COMPLETED" -> {
-			// COD: giao thành công nghĩa là đã thu tiền mặt
-			if (payment != null && "COD".equals(payment.getPaymentMethod())
-					&& !"SUCCESS".equals(payment.getPaymentStatus())) {
-				payment.setPaymentStatus("SUCCESS");
-				payment.setPaidAt(LocalDateTime.now());
 			}
 		}
 		default -> {

@@ -16,9 +16,15 @@
 <main class="container">
     <h2 class="section-title">
         Đơn <span th:text="${order.orderCode}">FS...</span>
-        <span class="tag" th:classappend="'st-' + ${order.orderStatus}"
+        <span class="tag" th:classappend="${'st-' + #strings.replace(order.orderStatus, ' ', '-')}"
               th:text="${orderStatusLabels.get(order.orderStatus)}"></span>
     </h2>
+
+    <form th:if="${order.orderStatus == 'PACKING COMPLETE'}"
+          th:action="@{/admin/orders/{code}/handover(code=${order.orderCode})}" method="post"
+          class="handover-action">
+        <button type="submit" class="btn" data-confirm="Xác nhận đơn đã được bàn giao?">Xác nhận đã bàn giao</button>
+    </form>
 
     <div class="warn-box" th:if="${refundNeeded}">
         Đơn hàng đã <b th:text="${orderStatusLabels.get(order.orderStatus)}"></b> nhưng khách <b>đã thanh toán</b>.

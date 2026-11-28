@@ -213,7 +213,7 @@ Các bảng có trong ERD nhưng chưa dùng: `DISCOUNT`, `REVIEW`, `PASSWORD_RE
 | Bảng.Cột | Giá trị |
 |---|---|
 | `CART.Status` | `ACTIVE`, `CONVERTED`, `ABANDONED` |
-| `ORDER.OrderStatus` | `PENDING`, `CONFIRMED`, `PREPARING`, `SHIPPING`, `COMPLETED`, `CANCELLED`, `RETURNED` |
+| `ORDER.OrderStatus` | `PENDING`, `CONFIRMED`, `PACKING COMPLETE`, `SHIPPED`, `CANCELLED`, `RETURNED`, `TROUBLESHOOTING` |
 | `PAYMENT.PaymentMethod` | `COD`, `BANK_TRANSFER`, `CREDIT_CARD`, `E_WALLET` (VNPay được lưu là `E_WALLET`) |
 | `PAYMENT.PaymentStatus` | `PENDING`, `SUCCESS`, `FAILED`, `REFUNDED` |
 | `INVENTORY_TRANSACTION.TransactionType` | `RELEASE`, `RESERVE`, `ADJUSTMENT`, `RETURN`, `SALE`, `IMPORT` |
@@ -249,7 +249,7 @@ Bảng `USER` và `ORDER` trùng từ khóa SQL nên entity khai báo `@Table(na
 1. Kiểm tra giỏ không trống, địa chỉ hợp lệ.
 2. Với từng sản phẩm: còn bán, rồi giữ chỗ tồn kho bằng một câu `UPDATE` có điều kiện (`reservedQuantity += SL` nếu còn đủ hàng).
 3. Tính tiền: phí vận chuyển 30.000 đ, miễn phí từ 500.000 đ.
-4. Tạo đơn (`PENDING`), chi tiết đơn (lưu giá lúc mua), lịch sử trạng thái, thanh toán (`PENDING`).
+4. Tạo đơn (thanh toán online/chuyển khoản: `PENDING`; COD: `CONFIRMED`), chi tiết đơn (lưu giá lúc mua), lịch sử trạng thái, thanh toán (`PENDING`).
 5. Giỏ chuyển sang `CONVERTED`. Lỗi ở bất kỳ bước nào thì hoàn tác toàn bộ.
 
 ### Quy trình trạng thái đơn hàng
@@ -257,10 +257,9 @@ Bảng `USER` và `ORDER` trùng từ khóa SQL nên entity khai báo `@Table(na
 | Từ | Được chuyển sang |
 |---|---|
 | `PENDING` | `CONFIRMED`, `CANCELLED` |
-| `CONFIRMED` | `PREPARING`, `CANCELLED` |
-| `PREPARING` | `SHIPPING`, `CANCELLED` |
-| `SHIPPING` | `COMPLETED`, `RETURNED` |
-| `COMPLETED` | `RETURNED` |
+| `CONFIRMED` | `PACKING COMPLETE`, `CANCELLED`, `TROUBLESHOOTING` |
+| `PACKING COMPLETE` | `SHIPPED`, `CANCELLED` |
+| `SHIPPED` | `RETURNED` |
 | `CANCELLED`, `RETURNED` | kết thúc |
 
 ### Tồn kho
@@ -269,7 +268,7 @@ Bảng `USER` và `ORDER` trùng từ khóa SQL nên entity khai báo `@Table(na
 |---|---|---|
 | Đặt hàng | không đổi | `+SL` |
 | Hủy đơn | không đổi | `-SL` |
-| Chuyển sang Đang giao | `-SL` | `-SL` |
+| Chuyển sang Đã bàn giao | `-SL` | `-SL` |
 | Trả hàng | `+SL` | không đổi |
 | Nhập hàng (xác nhận phiếu) | `+SL` | không đổi |
 | Kiểm kê | đặt về số thực tế (không thấp hơn số đang giữ chỗ) | không đổi |
@@ -278,7 +277,7 @@ Số có thể bán bằng `quantity - reservedQuantity`; cảnh báo sắp hế
 
 ### Thanh toán
 
-- COD: thanh toán `PENDING`, tự chuyển `SUCCESS` khi đơn `COMPLETED`.
+- COD: thanh toán `PENDING`, đơn tự chuyển `CONFIRMED` khi đặt; thanh toán chuyển `SUCCESS` khi đơn `SHIPPED`.
 - Chuyển khoản: admin bấm "Xác nhận đã thanh toán" khi nhận tiền.
 - VNPay: tạo URL có chữ ký HMAC-SHA512, kết quả về qua trang `return` và IPN song song. Hệ thống xác thực chữ ký, so khớp số tiền, bỏ qua giao dịch đã xử lý, rồi cập nhật thanh toán (`SUCCESS` hoặc `FAILED`) và đơn (`CONFIRMED`).
 - Đơn đã thanh toán rồi bị hủy hoặc trả hàng: admin hoàn tiền bên ngoài hệ thống rồi bấm "Đã hoàn tiền" để chuyển `REFUNDED`.

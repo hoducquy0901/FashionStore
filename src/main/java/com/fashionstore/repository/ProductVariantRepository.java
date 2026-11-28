@@ -32,4 +32,8 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
 
     boolean existsByProduct_ProductIdAndSize_SizeIdAndColor_ColorIdAndVariantIdNot(
             Integer productId, Integer sizeId, Integer colorId, Integer variantId);
+
+    boolean existsBySize_SizeId(Integer sizeId);
+
+    boolean existsByColor_ColorId(Integer colorId);
 }

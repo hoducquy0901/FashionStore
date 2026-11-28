@@ -104,7 +104,7 @@ public class OrderPackingService {
         boolean complete = targetQuantities.entrySet().stream()
                 .allMatch(entry -> scanned.getOrDefault(entry.getKey(), 0) >= entry.getValue());
         if (complete) {
-            orderManagementService.changeStatus(order.getOrderCode(), "PREPARING", actorId,
+            orderManagementService.changeStatus(order.getOrderCode(), "PACKING COMPLETE", actorId,
                     "Đã quét đủ mã hàng, hoàn tất đóng gói");
             pdfService.create(order, details);
         }

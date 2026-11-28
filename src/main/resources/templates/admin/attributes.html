@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý thuộc tính - FashionStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-attributes.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<div th:replace="~{fragments/admin-nav :: nav('attributes')}"></div>
+
+<main class="container attributes-page">
+    <h2 class="section-title">Quản lý thuộc tính</h2>
+    <p class="attributes-intro">Thêm, sửa hoặc xóa thuộc tính. Dữ liệu đang được sản phẩm sử dụng sẽ không thể xóa.</p>
+    <div class="flash flash-ok" th:if="${adminMessage}" th:text="${adminMessage}"></div>
+    <div class="flash flash-err" th:if="${adminError}" th:text="${adminError}"></div>
+
+    <div class="attributes-grid">
+        <section class="box attribute-card">
+            <div class="attribute-card-heading"><h3>Vị trí tồn kho</h3><span th:text="${#lists.size(inventoryLocations)} + ' vị trí'">0 vị trí</span></div>
+            <p>Các vị trí hiện được gán cho hàng tồn kho.</p>
+            <form class="attribute-form" th:action="@{/admin/attributes/inventory-location/assign}" method="post">
+                <label>Dòng tồn kho<select name="inventoryId" required>
+                    <option value="">Chọn sản phẩm / SKU</option>
+                    <option th:each="row : ${inventoryRows}" th:value="${row.inventoryId}"
+                            th:text="${'#' + row.inventoryId + ' · ' + row.variant.product.productName + ' · ' + row.variant.sku + ' · ' + row.inventoryLocation}"></option>
+                </select></label>
+                <label>Vị trí kho mới<input type="text" name="location" maxlength="50" required></label>
+                <button class="btn btn-small" type="submit">Gán vị trí</button>
+            </form>
+            <div class="attribute-values" th:if="${!#lists.isEmpty(inventoryLocations)}">
+                <div class="attribute-row" th:each="location : ${inventoryLocations}">
+                    <strong class="attribute-chip" th:text="${location}">MAIN</strong>
+                    <form th:action="@{/admin/attributes/inventory-location/rename}" method="post" class="attribute-inline-form">
+                        <input type="hidden" name="location" th:value="${location}">
+                        <input type="text" name="newLocation" maxlength="50" th:value="${location}" required aria-label="Tên vị trí mới">
+                        <button class="btn btn-small btn-outline" type="submit">Sửa</button>
+                    </form>
+                    <form th:action="@{/admin/attributes/inventory-location/delete}" method="post" class="attribute-inline-form"
+                          onsubmit="return confirm('Chuyển toàn bộ tồn kho ở vị trí này sang vị trí nhận?');">
+                        <input type="hidden" name="location" th:value="${location}">
+                        <select name="moveTo" required aria-label="Vị trí nhận hàng">
+                            <option value="">Chuyển sang...</option>
+                            <option th:each="target : ${inventoryLocations}" th:if="${target != location}" th:value="${target}" th:text="${target}"></option>
+                        </select>
+                        <button class="btn btn-small btn-danger" type="submit" th:disabled="${#lists.size(inventoryLocations) < 2}">Xóa</button>
+                    </form>
+                </div>
+            </div>
+            <p class="attribute-empty" th:if="${#lists.isEmpty(inventoryLocations)}">Chưa có vị trí kho.</p>
+            <a class="btn btn-outline" th:href="@{/admin/inventory}">Mở quản lý tồn kho</a>
+        </section>
+
+        <section class="box attribute-card">
+            <div class="attribute-card-heading"><h3>Size</h3><span th:text="${#lists.size(sizes)} + ' size'">0 size</span></div>
+            <form class="attribute-form" th:action="@{/admin/attributes/sizes/save}" method="post">
+                <label>Thêm kích cỡ<input type="text" name="name" maxlength="20" required></label>
+                <button class="btn btn-small" type="submit">Thêm</button>
+            </form>
+            <div class="attribute-values" th:if="${!#lists.isEmpty(sizes)}">
+                <div class="attribute-row" th:each="size : ${sizes}">
+                    <form class="attribute-inline-form" th:action="@{/admin/attributes/sizes/save}" method="post">
+                        <input type="hidden" name="id" th:value="${size.sizeId}">
+                        <input type="text" name="name" maxlength="20" th:value="${size.sizeName}" required aria-label="Tên kích cỡ">
+                        <button class="btn btn-small btn-outline" type="submit">Sửa</button>
+                    </form>
+                    <form th:action="@{/admin/attributes/sizes/{id}/delete(id=${size.sizeId})}" method="post"
+                          onsubmit="return confirm('Xóa kích cỡ này?');">
+                        <button class="btn btn-small btn-danger" type="submit">Xóa</button>
+                    </form>
+                </div>
+            </div>
+            <p class="attribute-empty" th:if="${#lists.isEmpty(sizes)}">Chưa có size.</p>
+        </section>
+
+        <section class="box attribute-card">
+            <div class="attribute-card-heading"><h3>Màu sắc</h3><span th:text="${#lists.size(colors)} + ' màu'">0 màu</span></div>
+            <form class="attribute-form" th:action="@{/admin/attributes/colors/save}" method="post">
+                <label>Tên màu<input type="text" name="name" maxlength="50" required></label>
+                <label>Mã màu<input type="color" name="hex" value="#000000"></label>
+                <button class="btn btn-small" type="submit">Thêm màu</button>
+            </form>
+            <div class="attribute-values" th:if="${!#lists.isEmpty(colors)}">
+                <div class="attribute-row" th:each="color : ${colors}">
+                    <form class="attribute-inline-form" th:action="@{/admin/attributes/colors/save}" method="post">
+                        <input type="hidden" name="id" th:value="${color.colorId}">
+                        <input type="text" name="name" maxlength="50" th:value="${color.colorName}" required aria-label="Tên màu">
+                        <input type="color" name="hex" th:value="${color.colorHex != null ? color.colorHex : '#000000'}" aria-label="Mã màu">
+                        <button class="btn btn-small btn-outline" type="submit">Sửa</button>
+                    </form>
+                    <form th:action="@{/admin/attributes/colors/{id}/delete(id=${color.colorId})}" method="post"
+                          onsubmit="return confirm('Xóa màu này?');">
+                        <button class="btn btn-small btn-danger" type="submit">Xóa</button>
+                    </form>
+                </div>
+            </div>
+            <p class="attribute-empty" th:if="${#lists.isEmpty(colors)}">Chưa có màu sắc.</p>
+        </section>
+
+        <section class="box attribute-card">
+            <div class="attribute-card-heading"><h3>Danh mục</h3><span th:text="${#lists.size(categories)} + ' danh mục'">0 danh mục</span></div>
+            <form class="attribute-form attribute-category-create" th:action="@{/admin/attributes/categories/save}" method="post">
+                <label>Tên danh mục<input type="text" name="name" maxlength="100" required></label>
+                <label>Danh mục cha<select name="parentId"><option value="">Danh mục gốc</option>
+                    <option th:each="parent : ${categories}" th:if="${parent.parentCategoryId == null}" th:value="${parent.categoryId}" th:text="${parent.categoryName}"></option>
+                </select></label>
+                <label>Mô tả<input type="text" name="description" maxlength="255"></label>
+                <button class="btn btn-small" type="submit">Thêm danh mục</button>
+            </form>
+            <div class="attribute-values attribute-category-list" th:if="${!#lists.isEmpty(categories)}">
+                <div class="attribute-row attribute-category-row" th:each="category : ${categories}">
+                    <form class="attribute-inline-form" th:action="@{/admin/attributes/categories/save}" method="post">
+                        <input type="hidden" name="id" th:value="${category.categoryId}">
+                        <input type="text" name="name" maxlength="100" th:value="${category.categoryName}" required aria-label="Tên danh mục">
+                        <select name="parentId" aria-label="Danh mục cha">
+                            <option value="" th:selected="${category.parentCategoryId == null}">Danh mục gốc</option>
+                            <option th:each="parent : ${categories}" th:if="${parent.parentCategoryId == null and parent.categoryId != category.categoryId}"
+                                    th:value="${parent.categoryId}" th:text="${parent.categoryName}"
+                                    th:selected="${parent.categoryId == category.parentCategoryId}"></option>
+                        </select>
+                        <input type="text" name="description" maxlength="255" th:value="${category.description}" placeholder="Mô tả">
+                        <select name="status" aria-label="Trạng thái">
+                            <option value="ACTIVE" th:selected="${category.status == 'ACTIVE'}">Đang dùng</option>
+                            <option value="INACTIVE" th:selected="${category.status == 'INACTIVE'}">Ngừng dùng</option>
+                        </select>
+                        <button class="btn btn-small btn-outline" type="submit">Sửa</button>
+                    </form>
+                    <form th:action="@{/admin/attributes/categories/{id}/delete(id=${category.categoryId})}" method="post"
+                          onsubmit="return confirm('Xóa danh mục này?');">
+                        <button class="btn btn-small btn-danger" type="submit">Xóa</button>
+                    </form>
+                </div>
+            </div>
+            <p class="attribute-empty" th:if="${#lists.isEmpty(categories)}">Chưa có danh mục.</p>
+        </section>
+    </div>
+</main>
+
+<footer class="footer">© 2026 FashionStore</footer>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

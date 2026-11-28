@@ -13,6 +13,17 @@ import java.util.Optional;
 
 public interface InventoryRepository extends JpaRepository<Inventory, Integer> {
 
+    @Query("select distinct i.inventoryLocation from Inventory i where i.inventoryLocation is not null "
+            + "order by i.inventoryLocation")
+    java.util.List<String> findDistinctInventoryLocations();
+
+    java.util.List<Inventory> findAllByInventoryLocationOrderByInventoryIdAsc(String inventoryLocation);
+
+    @Query("select i from Inventory i join fetch i.variant v join fetch v.product p "
+            + "order by p.productName, v.variantId")
+    java.util.List<Inventory> findAllForAttributeManagement();
+
+
     // ===== Dùng cho đơn hàng =====
 
     /** Giữ chỗ khi đặt hàng. Trả về 0 nếu không đủ hàng. */

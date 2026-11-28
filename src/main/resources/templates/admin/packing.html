@@ -60,7 +60,7 @@
                 </div>
                 <form th:action="@{/admin/packing/orders/{code}/skip(code=${packingOrder.order.orderCode})}"
                       method="post" class="packing-skip-form"
-                      onsubmit="return confirm('Chuyển đơn này sang trạng thái Đang xử lý lỗi?');">
+                      onsubmit="return confirm('Chuyển đơn này sang trạng thái Xử lý đơn lỗi?');">
                     <button type="submit" class="btn btn-outline">Bỏ qua đơn, báo lỗi nghiệp vụ</button>
                 </form>
             </div>

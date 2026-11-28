@@ -64,7 +64,7 @@ public class AdminPackingController {
     public String skip(@PathVariable String orderCode, Principal principal, RedirectAttributes redirect) {
         try {
             packingService.skip(orderCode, actorId(principal));
-            redirect.addFlashAttribute("packingMessage", "Đơn " + orderCode + " đã chuyển sang Đang xử lý lỗi");
+            redirect.addFlashAttribute("packingMessage", "Đơn " + orderCode + " đã chuyển sang Xử lý đơn lỗi");
         } catch (OrderException e) {
             redirect.addFlashAttribute("packingError", e.getMessage());
         }

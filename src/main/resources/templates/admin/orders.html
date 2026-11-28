@@ -49,7 +49,7 @@
                         <span class="tag" th:text="${paymentStatusLabels.get(p.paymentStatus)}"></span>
                     </div>
                 </td>
-                <td><span class="tag" th:classappend="'st-' + ${o.orderStatus}"
+                <td><span class="tag" th:classappend="${'st-' + #strings.replace(o.orderStatus, ' ', '-')}"
                           th:text="${orderStatusLabels.get(o.orderStatus)}"></span></td>
                 <td><a th:href="@{/admin/orders/{code}(code=${o.orderCode})}" class="link">Chi tiết</a></td>
             </tr>

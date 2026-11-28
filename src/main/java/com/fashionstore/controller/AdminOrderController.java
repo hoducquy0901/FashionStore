@@ -85,6 +85,17 @@ public class AdminOrderController {
 		return "redirect:/admin/orders/" + orderCode;
 	}
 
+	@PostMapping("/{orderCode}/handover")
+	public String handover(@PathVariable String orderCode, Principal principal, RedirectAttributes redirect) {
+		try {
+			managementService.changeStatus(orderCode, "SHIPPED", actorId(principal), "Admin xác nhận đã bàn giao đơn hàng");
+			redirect.addFlashAttribute("adminMessage", "Đã xác nhận bàn giao đơn hàng");
+		} catch (OrderException e) {
+			redirect.addFlashAttribute("adminError", e.getMessage());
+		}
+		return "redirect:/admin/orders/" + orderCode;
+	}
+
 	@PostMapping("/{orderCode}/refund")
 	public String refund(@PathVariable String orderCode, Principal principal, RedirectAttributes redirect) {
 		try {
