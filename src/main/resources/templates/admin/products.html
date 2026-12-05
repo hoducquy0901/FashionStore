@@ -65,6 +65,6 @@
            th:text="${i + 1}" th:classappend="${i == productPage.number} ? 'active'"></a>
     </nav>
 </main>
-<footer class="footer">© 2026 FashionStore</footer>
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
 </body>
 </html>

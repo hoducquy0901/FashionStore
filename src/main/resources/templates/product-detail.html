@@ -119,7 +119,7 @@
         <p class="muted" th:if="${review.comment == null or #strings.isEmpty(review.comment)}">Khách hàng không để lại nhận xét.</p>
     </article>
 </section>
-<footer class="footer">© 2026 FashionStore</footer>
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
 <script th:src="@{/js/product-detail.js}"></script>
 </body>
 </html>

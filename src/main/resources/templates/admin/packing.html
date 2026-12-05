@@ -68,7 +68,7 @@
     </section>
 </main>
 
-<footer class="footer">© 2026 FashionStore</footer>
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
 <script th:src="@{/js/admin.js}"></script>
 <script>
     const packingSkuInput = document.getElementById('packing-sku');

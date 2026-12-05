@@ -11,7 +11,7 @@ Website bán hàng thời trang xây dựng bằng Spring Boot 4, Java 17, Thyme
 
 ## Cách 1: Chạy bằng Docker Compose
 
-Compose khởi động SQL Server, tạo database từ `scriptSQL.sql`, rồi chạy ứng dụng Spring Boot.
+Compose khởi động SQL Server, tạo database từ `database/schema.sql`, rồi chạy ứng dụng Spring Boot.
 
 1. Tạo file `.env` ở thư mục gốc (cùng cấp `compose.yaml`) với mật khẩu SQL Server:
 
@@ -37,7 +37,7 @@ Compose giữ dữ liệu database và ảnh tải lên trong Docker volumes. Mu
 
 ### 1. Tạo database
 
-Khởi động SQL Server, bật TCP/IP cổng `1433`, sau đó mở `scriptSQL.sql` bằng SSMS và thực thi toàn bộ script. Script sẽ tạo database `FashionStoreDB`, các bảng và dữ liệu mẫu.
+Khởi động SQL Server, bật TCP/IP cổng `1433`, sau đó mở `database/schema.sql` bằng SSMS và thực thi toàn bộ script. Script sẽ tạo database `FashionStoreDB`, các bảng, dữ liệu mẫu và quy tắc trạng thái đơn hàng.
 
 Tài khoản kết nối mặc định của ứng dụng là `sa`. Nếu SQL Server dùng tài khoản khác, cập nhật username trong `src/main/resources/application.properties`.
 
@@ -65,7 +65,7 @@ Mở [http://localhost:8080](http://localhost:8080). Dừng ứng dụng bằng 
 
 ## Tài khoản và quyền quản trị
 
-Database mẫu có dữ liệu tài khoản trong `scriptSQL.sql`. Để dùng tài khoản tự tạo làm admin, đăng ký tại `/register`, rồi cập nhật quyền trong SSMS:
+Database mẫu có dữ liệu tài khoản trong `database/schema.sql`. Để dùng tài khoản tự tạo làm admin, đăng ký tại `/register`, rồi cập nhật quyền trong SSMS:
 
 ```sql
 UPDATE [USER]
@@ -74,6 +74,8 @@ WHERE email = 'email-cua-ban@example.com';
 ```
 
 Đăng xuất rồi đăng nhập lại để quyền mới có hiệu lực. Khu vực quản trị ở `/admin`.
+
+Để gán vai trò `STAFF`, đăng ký tài khoản trước, sau đó thay email mẫu và chạy riêng đoạn SQL tùy chọn được chú thích ở cuối `database/schema.sql` trong SSMS. Đoạn này không tự chạy khi Docker khởi tạo cơ sở dữ liệu.
 
 ## Cấu hình VNPay (không bắt buộc)
 
@@ -93,7 +95,7 @@ URL sandbox và URL trả về được cấu hình trong `application.propertie
 ## Một số lỗi thường gặp
 
 - **Không kết nối được SQL Server:** kiểm tra dịch vụ SQL Server đang chạy, TCP/IP đã bật, cổng `1433` mở và `DB_PASSWORD` đúng.
-- **Không tìm thấy database hoặc bảng:** chạy `scriptSQL.sql` trên SQL Server trước khi chạy ứng dụng.
+- **Không tìm thấy database hoặc bảng:** chạy `database/schema.sql` trên SQL Server trước khi chạy ứng dụng.
 - **Cổng 8080 hoặc 1433 đã được dùng:** dừng dịch vụ đang chiếm cổng hoặc đổi ánh xạ cổng trong `compose.yaml` (Docker) và `server.port` / datasource URL trong `application.properties` (chạy trực tiếp).
 - **Lỗi Java version:** kiểm tra `java -version` hiển thị Java 17 và Eclipse đang dùng JDK 17.
 

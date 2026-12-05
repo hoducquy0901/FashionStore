@@ -9,6 +9,10 @@
     <a th:if="${isAdmin or isStaff}" th:href="@{/admin/attributes}" th:classappend="${active == 'attributes'} ? 'active'">Thuộc tính</a>
     <a th:if="${isAdmin or isStaff}" th:href="@{/admin/packing}" th:classappend="${active == 'packing'} ? 'active'">Đóng hàng</a>
     <a th:if="${isAdmin or isStaff}" th:href="@{/admin/handover}" th:classappend="${active == 'handover'} ? 'active'">Bàn giao</a>
+    <a th:href="@{/}" class="admin-home-link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1V10Z"/></svg>
+        <span>Về trang chủ</span>
+    </a>
 </nav>
 </body>
 </html>

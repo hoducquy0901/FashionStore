@@ -7,7 +7,7 @@ description: Thêm luồng nghiệp vụ FashionStore theo kiến trúc Spring M
 
 1. Đọc AGENTS.md; xác định hành vi, quyền, URL và nghiệp vụ liên quan.
 2. Tìm chức năng gần nhất làm mẫu; đọc controller, service, repository, entity/DTO và template.
-3. Đối chiếu schema trong entity và scriptSQL.sql. Không tự đặt field, bảng, trạng thái, URL hoặc quy tắc. Hỏi nếu thiếu thông tin.
+3. Đối chiếu schema trong entity và database/schema.sql. Không tự đặt field, bảng, trạng thái, URL hoặc quy tắc. Hỏi nếu thiếu thông tin.
 4. Giữ controller mỏng; đặt nghiệp vụ và transaction trong service; truy vấn dữ liệu trong repository.
 5. Dùng DTO/form object và Jakarta Bean Validation. Hiển thị lỗi an toàn và giữ lại dữ liệu form hợp lệ.
 6. Kiểm tra quyền phía server. Giỏ hàng, địa chỉ và đơn hàng phải thuộc tài khoản đăng nhập; /admin/** chỉ dành cho ADMIN. Không tin user id, giá hoặc tổng tiền từ form.

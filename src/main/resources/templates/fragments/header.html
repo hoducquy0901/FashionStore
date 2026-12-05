@@ -1,42 +1,47 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
 	<header th:fragment="navbar" class="navbar">
-		<a th:href="@{/}" class="logo">FashionStoreVN</a>
-		<nav class="menu">
-			<a th:href="@{/}"
-				th:classappend="${activeCategoryId == null} ? 'active'">Tất cả</a> <a
-				th:each="c : ${categories}"
-				th:href="@{/category/{id}(id=${c.categoryId})}"
-				th:text="${c.categoryName}"
-				th:classappend="${activeCategoryId == c.categoryId} ? 'active'"></a>
+		<a th:href="@{/}" class="logo" aria-label="FashionStore - Trang chủ">FashionStore</a>
+
+		<nav class="menu" aria-label="Điều hướng chính">
+			<a th:href="@{/}" th:classappend="${activeCategoryId == null} ? 'active'">Trang chủ</a>
+			<div class="nav-dropdown">
+				<a th:href="@{/}" class="nav-dropdown-trigger" aria-haspopup="true">Sản phẩm
+					<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg>
+				</a>
+				<div class="nav-dropdown-panel">
+					<a th:href="@{/}">Tất cả sản phẩm</a>
+					<a th:each="c : ${categories}" th:href="@{/category/{id}(id=${c.categoryId})}"
+					   th:text="${c.categoryName}"
+					   th:classappend="${activeCategoryId == c.categoryId} ? 'active'"></a>
+				</div>
+			</div>
+			<a href="#">Giới thiệu</a>
+			<a href="#">Liên hệ</a>
 		</nav>
 
-		<a th:href="@{/cart}" class="cart-link" title="Giỏ hàng"
-			aria-label="Giỏ hàng"> <svg viewBox="0 0 24 24" width="26"
-				height="26" fill="none" stroke="currentColor" stroke-width="2"
-				stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="20" r="1.5" />
-				<circle cx="18" cy="20" r="1.5" />
-            <path
-					d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6" />
-        </svg> <span class="cart-badge"
-			th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">0</span>
-		</a>
-
-		<div class="auth">
-			<div th:if="${username == null}">
-				<a th:href="@{/login}" class="btn btn-outline">Đăng nhập</a> <a
-					th:href="@{/register}" class="btn">Đăng ký</a>
-			</div>
-			<div th:if="${username != null}" class="user-box">
-				<span>Xin chào, <b th:text="${username}"></b></span> <a
-					th:if="${isAdmin or isStaff}" th:href="@{/admin/orders}"
-					class="btn btn-outline">Quản trị</a> <a th:href="@{/orders}"
-					class="btn btn-outline">Đơn hàng</a>
-				<form th:action="@{/logout}" method="post">
-					<button type="submit" class="btn btn-outline">Đăng xuất</button>
-				</form>
+		<div class="nav-actions">
+			<a class="icon-link" href="#" aria-label="Tìm kiếm" title="Tìm kiếm">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+			</a>
+			<a th:href="@{/cart}" class="icon-link cart-link" aria-label="Giỏ hàng" title="Giỏ hàng">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+				<span class="cart-badge" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">0</span>
+			</a>
+			<div class="nav-account">
+				<a th:if="${username == null}" th:href="@{/login}" class="login-pill">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M6.5 18a6.5 6.5 0 0 1 11 0"/></svg>
+					<span>Đăng nhập</span>
+				</a>
+				<div th:if="${username != null}" class="account-menu">
+					<span class="account-name" th:text="${username}"></span>
+					<div class="account-dropdown">
+						<a th:if="${isAdmin or isStaff}" th:href="@{/admin/orders}">Quản trị</a>
+						<a th:href="@{/orders}">Đơn hàng</a>
+						<form th:action="@{/logout}" method="post"><button type="submit">Đăng xuất</button></form>
+					</div>
+				</div>
 			</div>
 		</div>
 	</header>
