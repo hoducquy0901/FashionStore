@@ -7,6 +7,8 @@ import com.fashionstore.entity.ProductVariant;
 import com.fashionstore.entity.Size;
 import com.fashionstore.repository.ProductRepository;
 import com.fashionstore.repository.ProductVariantRepository;
+import com.fashionstore.service.ProductReviewService;
+import com.fashionstore.service.ProductReviewService.ProductReviews;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -26,10 +28,13 @@ public class ProductController {
 
     private final ProductRepository productRepository;
     private final ProductVariantRepository variantRepository;
+    private final ProductReviewService productReviewService;
 
-    public ProductController(ProductRepository productRepository, ProductVariantRepository variantRepository) {
+    public ProductController(ProductRepository productRepository, ProductVariantRepository variantRepository,
+                             ProductReviewService productReviewService) {
         this.productRepository = productRepository;
         this.variantRepository = variantRepository;
+        this.productReviewService = productReviewService;
     }
 
     @GetMapping("/product/{id}")
@@ -72,6 +77,9 @@ public class ProductController {
         model.addAttribute("sizes", sizes.values());
         model.addAttribute("minPrice", min);
         model.addAttribute("hasRange", min != null && max != null && min.compareTo(max) != 0);
+        ProductReviews reviews = productReviewService.getVisibleReviews(id);
+        model.addAttribute("productReviews", reviews.reviews());
+        model.addAttribute("averageRating", reviews.averageRating());
         return "product-detail";
     }
 }

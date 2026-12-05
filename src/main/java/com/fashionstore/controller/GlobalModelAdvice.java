@@ -43,6 +43,12 @@ public class GlobalModelAdvice {
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
     }
 
+    @ModelAttribute("isStaff")
+    public boolean isStaff(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_STAFF".equals(a.getAuthority()));
+    }
+
     @ModelAttribute("orderStatusLabels")
     public Map<String, String> orderStatusLabels() {
         return OrderLabels.ORDER_STATUS;

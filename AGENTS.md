@@ -2,6 +2,7 @@
 
 ## Quy tắc bắt buộc khi thay đổi dự án
 
+- Sau mỗi lần chỉnh sửa dự án, build và chạy lại toàn bộ stack bằng `docker compose up --build -d` tại thư mục gốc; không chỉ khởi động riêng từng service.
 - Không tự ý sửa cấu trúc entity hoặc ERD của dự án. Không thêm, xóa, đổi tên entity, field, quan hệ, bảng, cột, khóa hay ràng buộc dữ liệu khi chưa được người dùng yêu cầu rõ ràng.
 - Nếu một tính năng cần thay đổi cấu trúc entity hoặc ERD, hãy dừng phần phụ thuộc vào thay đổi đó và hỏi người dùng trước khi thực hiện. Ưu tiên thiết kế tính năng bằng cấu trúc hiện có khi phù hợp.
 

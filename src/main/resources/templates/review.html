@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đánh giá đơn hàng - FashionStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+
+<main class="container review-page">
+    <p class="review-back"><a th:href="@{/orders}">← Đơn hàng của tôi</a></p>
+    <h1 class="section-title">Đánh giá đơn hàng <span th:text="${order.orderCode}">FS...</span></h1>
+    <p class="muted">Chia sẻ cảm nhận của bạn về từng sản phẩm trong đơn.</p>
+    <p class="flash flash-ok" th:if="${reviewMessage}" th:text="${reviewMessage}"></p>
+    <p class="flash flash-err" th:if="${reviewError}" th:text="${reviewError}"></p>
+
+    <section class="review-item" th:each="detail : ${details}">
+        <div class="review-product">
+            <img th:if="${detail.variant.product.mainImageUrl != null}"
+                 th:src="${detail.variant.product.mainImageUrl}" th:alt="${detail.variant.product.productName}">
+            <div>
+                <h2 th:text="${detail.variant.product.productName}">Sản phẩm</h2>
+                <p class="muted">Màu: <span th:text="${detail.variant.color?.colorName}">-</span>
+                    · Size: <span th:text="${detail.variant.size?.sizeName}">-</span></p>
+            </div>
+        </div>
+
+        <div th:if="${reviewsByDetailId.containsKey(detail.orderDetailId)}" class="review-submitted">
+            <strong>Đã gửi đánh giá</strong>
+            <span class="review-stars" th:text="${'★'.repeat(reviewsByDetailId.get(detail.orderDetailId).rating)}">★★★★★</span>
+            <p th:if="${reviewsByDetailId.get(detail.orderDetailId).comment != null}"
+               th:text="${reviewsByDetailId.get(detail.orderDetailId).comment}"></p>
+        </div>
+        <form th:unless="${reviewsByDetailId.containsKey(detail.orderDetailId)}" th:object="${reviewForm}"
+              th:action="@{/orders/{code}/review/{detailId}(code=${order.orderCode},detailId=${detail.orderDetailId})}"
+              method="post" class="review-form">
+            <label>Số sao
+                <select th:field="*{rating}" required>
+                    <option value="">Chọn số sao</option>
+                    <option value="5">★★★★★ - Rất hài lòng</option>
+                    <option value="4">★★★★ - Hài lòng</option>
+                    <option value="3">★★★ - Bình thường</option>
+                    <option value="2">★★ - Chưa hài lòng</option>
+                    <option value="1">★ - Không hài lòng</option>
+                </select>
+                <small class="field-error" th:errors="*{rating}"></small>
+            </label>
+            <label>Nhận xét
+                <textarea th:field="*{comment}" rows="3" maxlength="1000" placeholder="Chất liệu, kích cỡ, trải nghiệm..."></textarea>
+                <small class="field-error" th:errors="*{comment}"></small>
+            </label>
+            <button type="submit" class="btn">Gửi đánh giá</button>
+        </form>
+    </section>
+    <p th:if="${#lists.isEmpty(details)}" class="empty">Đơn hàng chưa có sản phẩm để đánh giá.</p>
+</main>
+
+<footer class="footer">© 2026 FashionStore</footer>
+</body>
+</html>

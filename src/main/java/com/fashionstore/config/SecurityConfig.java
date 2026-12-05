@@ -20,9 +20,14 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		http.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/", "/login", "/register", "/category/**", "/product/**", "/payment/vnpay/return",
+				.requestMatchers("/", "/login", "/register", "/register/**", "/category/**", "/product/**", "/payment/vnpay/return",
 						"/payment/vnpay/ipn", "/css/**", "/js/**", "/images/**", "/uploads/**", "/error")
-				.permitAll().requestMatchers("/admin/**").hasRole("ADMIN").anyRequest().authenticated())
+				.permitAll()
+				.requestMatchers("/admin/orders/**", "/admin/imports/**", "/admin/inventory/**",
+						"/admin/attributes/**", "/admin/packing/**", "/admin/handover/**")
+				.hasAnyRole("ADMIN", "STAFF")
+				.requestMatchers("/admin/**").hasRole("ADMIN")
+				.anyRequest().authenticated())
 				.formLogin(form -> form.loginPage("/login").loginProcessingUrl("/login").usernameParameter("email")
 						.passwordParameter("password").defaultSuccessUrl("/", true).failureUrl("/login?error")
 						.permitAll())

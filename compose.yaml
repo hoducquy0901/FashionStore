@@ -49,6 +49,10 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       PRODUCT_IMAGE_DIR: /app/uploads
       APP_ORDER_PDF_DIR: /app/order-pdfs
       SPRING_DATASOURCE_URL: jdbc:sqlserver://db:1433;databaseName=FashionStoreDB;encrypt=true;trustServerCertificate=true

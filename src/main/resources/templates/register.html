@@ -11,7 +11,9 @@
     <a th:href="@{/}" class="logo">FashionStore</a>
     <h2>Tạo tài khoản</h2>
 
-    <form th:action="@{/register}" th:object="${registerRequest}" method="post">
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="error" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+    <form th:if="${otpSent == null or otpSent == false}" th:action="@{/register}" th:object="${registerRequest}" method="post">
         <label for="fullname">Họ và tên</label>
         <input type="text" id="fullname" th:field="*{fullname}">
         <small class="error" th:if="${#fields.hasErrors('fullname')}" th:errors="*{fullname}"></small>
@@ -37,6 +39,16 @@
 
         <button type="submit" class="btn btn-block">Đăng ký</button>
     </form>
+
+    <section th:if="${otpSent == true}">
+        <p>Mã xác thực đã được gửi đến <strong th:text="${otpEmail}"></strong>. Mã có hiệu lực trong 10 phút.</p>
+        <p class="error" th:if="${otpError}" th:text="${otpError}"></p>
+        <form th:action="@{/register/verify}" method="post">
+            <label for="otp">Mã OTP</label>
+            <input type="text" id="otp" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+            <button type="submit" class="btn btn-block">Xác thực và tạo tài khoản</button>
+        </form>
+    </section>
 
     <p class="switch">Đã có tài khoản? <a th:href="@{/login}">Đăng nhập</a></p>
 </div>

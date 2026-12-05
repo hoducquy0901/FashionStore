@@ -27,7 +27,11 @@
                 <td th:text="${o.createdAtText}">01/01/2026</td>
                 <td class="line-total" th:text="${#numbers.formatDecimal(o.finalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
                 <td><span class="tag" th:text="${orderStatusLabels.get(o.orderStatus)}">Trạng thái</span></td>
-                <td><a th:href="@{/orders/{code}(code=${o.orderCode})}" class="link">Xem chi tiết</a></td>
+                <td class="order-actions">
+                    <a th:href="@{/orders/{code}(code=${o.orderCode})}" class="btn btn-small btn-outline">Chi tiết</a>
+                    <a th:if="${o.orderStatus == 'SHIPPED'}" th:href="@{/orders/{code}/review(code=${o.orderCode})}"
+                       class="btn btn-small btn-outline">Đánh giá</a>
+                </td>
             </tr>
             </tbody>
         </table>

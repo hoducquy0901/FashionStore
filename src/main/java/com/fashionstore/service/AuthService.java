@@ -12,6 +12,10 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.beans.factory.annotation.Value;
+import java.security.SecureRandom;
 
 @Service
 public class AuthService implements UserDetailsService {
@@ -19,12 +23,36 @@ public class AuthService implements UserDetailsService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JavaMailSender mailSender;
+    private final SecureRandom secureRandom = new SecureRandom();
+    @Value("${spring.mail.username:}")
+    private String mailUsername;
 
     public AuthService(UserRepository userRepository, RoleRepository roleRepository,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder, JavaMailSender mailSender) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.mailSender = mailSender;
+    }
+
+    public String sendRegistrationOtp(String email) {
+        if (mailUsername == null || mailUsername.isBlank()) {
+            throw new IllegalStateException("Chưa cấu hình email gửi OTP (MAIL_USERNAME, MAIL_PASSWORD)");
+        }
+        String otp = String.format("%06d", secureRandom.nextInt(1_000_000));
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(mailUsername);
+        message.setTo(email.trim().toLowerCase());
+        message.setSubject("Mã xác thực đăng ký FashionStore");
+        message.setText("Mã OTP của bạn là " + otp + ". Mã có hiệu lực trong 10 phút. Không chia sẻ mã này.");
+        mailSender.send(message);
+        return otp;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean emailExists(String email) {
+        return userRepository.existsByEmail(email.trim().toLowerCase());
     }
 
     @Transactional

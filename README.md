@@ -11,7 +11,7 @@ Website bán hàng thời trang xây dựng bằng Spring Boot 4, Java 17, Thyme
 
 ## Cách 1: Chạy bằng Docker Compose
 
-Đây là cách dựng nhanh nhất; Compose khởi động SQL Server, tạo database từ `scriptSQL.sql` rồi chạy ứng dụng.
+Compose khởi động SQL Server, tạo database từ `scriptSQL.sql`, rồi chạy ứng dụng Spring Boot.
 
 1. Tạo file `.env` ở thư mục gốc (cùng cấp `compose.yaml`) với mật khẩu SQL Server:
 
@@ -24,12 +24,12 @@ Website bán hàng thời trang xây dựng bằng Spring Boot 4, Java 17, Thyme
 2. Mở PowerShell tại thư mục dự án và chạy:
 
    ```powershell
-   docker compose up --build
+   docker compose up --build -d
    ```
 
-   Lần đầu sẽ tải image và có thể mất vài phút. Đợi dịch vụ `app` khởi động xong.
+   Sau mỗi lần chỉnh sửa dự án, chạy lại đúng lệnh trên để build và khởi động lại toàn bộ dịch vụ. Lần đầu có thể mất vài phút để tải image và build.
 
-3. Mở [http://localhost:8080](http://localhost:8080). Dừng các dịch vụ bằng `Ctrl+C`; để chạy nền, dùng `docker compose up --build -d`. Dừng nền bằng `docker compose down`.
+3. Mở ứng dụng tại [http://localhost:8080](http://localhost:8080). Dừng các dịch vụ bằng `docker compose down`.
 
 Compose giữ dữ liệu database và ảnh tải lên trong Docker volumes. Muốn xóa cả dữ liệu đã lưu, dùng `docker compose down -v`.
 

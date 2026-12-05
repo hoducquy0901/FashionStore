@@ -96,6 +96,29 @@
     <h2>Mô tả sản phẩm</h2>
     <p class="desc" th:text="${product.description}"></p>
 </section>
+<section class="container product-reviews">
+    <div class="reviews-heading">
+        <div>
+            <h2>Đánh giá sản phẩm</h2>
+            <p class="reviews-average">
+                <strong th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">0.0</strong> / 5
+                <span aria-label="số lượng đánh giá" th:text="${'(' + #lists.size(productReviews) + ' đánh giá)'}">(0 đánh giá)</span>
+            </p>
+        </div>
+    </div>
+    <p class="empty reviews-empty" th:if="${#lists.isEmpty(productReviews)}">
+        Sản phẩm chưa có đánh giá được hiển thị.
+    </p>
+    <article class="product-review" th:each="review : ${productReviews}">
+        <div class="review-rating" aria-label="Số sao">
+            <span th:each="star : ${#numbers.sequence(1, 5)}"
+                  th:text="${star <= review.rating ? '★' : '☆'}">★</span>
+        </div>
+        <p class="product-review-comment" th:if="${review.comment != null and !#strings.isEmpty(review.comment)}"
+           th:text="${review.comment}"></p>
+        <p class="muted" th:if="${review.comment == null or #strings.isEmpty(review.comment)}">Khách hàng không để lại nhận xét.</p>
+    </article>
+</section>
 <footer class="footer">© 2026 FashionStore</footer>
 <script th:src="@{/js/product-detail.js}"></script>
 </body>
