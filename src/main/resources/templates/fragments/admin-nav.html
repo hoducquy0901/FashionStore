@@ -2,14 +2,38 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <nav th:fragment="nav(active)" class="admin-nav">
-    <a th:if="${isAdmin}" th:href="@{/admin/products}" th:classappend="${active == 'products'} ? 'active'">Sản phẩm</a>
-    <a th:if="${isAdmin}" th:href="@{/admin/discounts}" th:classappend="${active == 'discounts'} ? 'active'">Giảm giá</a>
-    <a th:if="${isAdmin or isStaff}" th:href="@{/admin/orders}" th:classappend="${active == 'orders'} ? 'active'">Đơn hàng</a>
-    <a th:if="${isAdmin or isStaff}" th:href="@{/admin/imports}" th:classappend="${active == 'imports'} ? 'active'">Phiếu nhập</a>
-    <a th:if="${isAdmin or isStaff}" th:href="@{/admin/inventory}" th:classappend="${active == 'inventory'} ? 'active'">Tồn kho</a>
-    <a th:if="${isAdmin or isStaff}" th:href="@{/admin/attributes}" th:classappend="${active == 'attributes'} ? 'active'">Thuộc tính</a>
-    <a th:if="${isAdmin or isStaff}" th:href="@{/admin/packing}" th:classappend="${active == 'packing'} ? 'active'">Đóng hàng</a>
-    <a th:if="${isAdmin or isStaff}" th:href="@{/admin/handover}" th:classappend="${active == 'handover'} ? 'active'">Bàn giao</a>
+    <a th:if="${isAdmin}" th:href="@{/admin/statistics}" th:classappend="${active == 'statistics'} ? 'active'">Thống kê</a>
+    <a th:if="${isAdmin}" th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">Người dùng</a>
+    <details th:if="${isAdmin or isStaff}" class="admin-nav-group"
+             th:classappend="${active == 'products' or active == 'discounts' or active == 'reviews' or active == 'attributes'} ? 'active'"
+             th:attr="open=${active == 'products' or active == 'discounts' or active == 'reviews' or active == 'attributes'} ? 'open' : null">
+        <summary class="admin-nav-trigger">Danh mục và sản phẩm <span aria-hidden="true">›</span></summary>
+        <div class="admin-nav-submenu">
+            <a th:if="${isAdmin}" th:href="@{/admin/products}" th:classappend="${active == 'products'} ? 'active'">Sản phẩm</a>
+            <a th:if="${isAdmin}" th:href="@{/admin/discounts}" th:classappend="${active == 'discounts'} ? 'active'">Giảm giá</a>
+            <a th:if="${isAdmin}" th:href="@{/admin/reviews}" th:classappend="${active == 'reviews'} ? 'active'">Đánh giá</a>
+            <a th:if="${isAdmin or isStaff}" th:href="@{/admin/attributes}" th:classappend="${active == 'attributes'} ? 'active'">Thuộc tính</a>
+        </div>
+    </details>
+    <details th:if="${isAdmin or isStaff}" class="admin-nav-group"
+             th:classappend="${active == 'orders' or active == 'packing' or active == 'handover'} ? 'active'"
+             th:attr="open=${active == 'orders' or active == 'packing' or active == 'handover'} ? 'open' : null">
+        <summary class="admin-nav-trigger">Bán hàng <span aria-hidden="true">›</span></summary>
+        <div class="admin-nav-submenu">
+            <a th:href="@{/admin/orders}" th:classappend="${active == 'orders'} ? 'active'">Đơn hàng</a>
+            <a th:href="@{/admin/packing}" th:classappend="${active == 'packing'} ? 'active'">Đóng hàng</a>
+            <a th:href="@{/admin/handover}" th:classappend="${active == 'handover'} ? 'active'">Bàn giao</a>
+        </div>
+    </details>
+    <details th:if="${isAdmin or isStaff}" class="admin-nav-group"
+             th:classappend="${active == 'imports' or active == 'inventory'} ? 'active'"
+             th:attr="open=${active == 'imports' or active == 'inventory'} ? 'open' : null">
+        <summary class="admin-nav-trigger">Kho <span aria-hidden="true">›</span></summary>
+        <div class="admin-nav-submenu">
+            <a th:href="@{/admin/imports}" th:classappend="${active == 'imports'} ? 'active'">Phiếu nhập</a>
+            <a th:href="@{/admin/inventory}" th:classappend="${active == 'inventory'} ? 'active'">Tồn kho</a>
+        </div>
+    </details>
     <a th:href="@{/}" class="admin-home-link">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1V10Z"/></svg>
         <span>Về trang chủ</span>

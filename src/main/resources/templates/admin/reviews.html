@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=2">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý đánh giá - FashionStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<div th:replace="~{fragments/admin-nav :: nav('reviews')}"></div>
+<main class="container">
+    <h2 class="section-title">Quản lý đánh giá sản phẩm</h2>
+    <div class="flash flash-ok" th:if="${adminMessage}" th:text="${adminMessage}"></div>
+    <div class="flash flash-err" th:if="${adminError}" th:text="${adminError}"></div>
+
+    <form th:action="@{/admin/reviews}" method="get" class="search-form">
+        <select name="status" aria-label="Lọc theo trạng thái">
+            <option value="" th:selected="${status == ''}">Tất cả trạng thái</option>
+            <option value="PENDING" th:selected="${status == 'PENDING'}">Chờ duyệt</option>
+            <option value="VISIBLE" th:selected="${status == 'VISIBLE'}">Đang hiển thị</option>
+            <option value="HIDDEN" th:selected="${status == 'HIDDEN'}">Đã ẩn</option>
+        </select>
+        <select name="rating" aria-label="Lọc theo số sao">
+            <option value="0" th:selected="${rating == 0}">Tất cả số sao</option>
+            <option th:each="number : ${#numbers.sequence(1,5)}" th:value="${number}"
+                    th:text="|${number} sao|" th:selected="${rating == number}"></option>
+        </select>
+        <button class="btn" type="submit">Lọc đánh giá</button>
+        <a th:href="@{/admin/reviews}" class="btn btn-outline">Làm mới</a>
+    </form>
+
+    <div th:if="${#lists.isEmpty(reviews)}" class="empty">Chưa có đánh giá phù hợp.</div>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(reviews)}">
+        <table class="cart-table">
+            <thead><tr>
+                <th>Mã</th><th>Mã người dùng</th><th>Mã sản phẩm</th><th>Số sao</th>
+                <th>Nội dung</th><th>Ngày đánh giá</th><th>Trạng thái</th><th>Thao tác</th>
+            </tr></thead>
+            <tbody>
+            <tr th:each="review : ${reviews}">
+                <td th:text="${review.reviewId}">1</td>
+                <td th:text="${review.userId}">1</td>
+                <td th:text="${review.productId}">1</td>
+                <td th:text="|${review.rating} ★|">5 ★</td>
+                <td th:text="${review.comment != null and !review.comment.isBlank() ? review.comment : '-'}">Đánh giá</td>
+                <td th:text="${review.createdAt != null ? #temporals.format(review.createdAt, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                <td><span class="tag" th:text="${review.status}">PENDING</span></td>
+                <td>
+                    <form th:action="@{/admin/reviews/{id}/visibility(id=${review.reviewId})}" method="post">
+                        <button class="btn btn-sm" type="submit"
+                                th:text="${'VISIBLE'.equalsIgnoreCase(review.status) ? 'Ẩn đánh giá' : 'Duyệt và hiển thị'}">
+                            Duyệt và hiển thị
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,6 +37,27 @@ public interface OrdersRepository extends JpaRepository<Orders, Integer> {
            countQuery = "select count(o) from Orders o where (:status = '' or o.orderStatus = :status) "
                       + "and (:keyword = '' or o.orderCode like concat('%', :keyword, '%'))")
     Page<Orders> search(@Param("status") String status, @Param("keyword") String keyword, Pageable pageable);
+
+    long countByOrderStatus(String orderStatus);
+
+    long countByOrderStatusIn(List<String> statuses);
+
+    @Query("select coalesce(sum(o.finalAmount), 0) from Orders o where o.orderStatus = 'SHIPPED' "
+            + "and o.createAt >= :from and o.createAt < :to")
+    BigDecimal revenueBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    @Query("select function('format', o.createAt, 'yyyy-MM-dd'), coalesce(sum(o.finalAmount), 0) "
+            + "from Orders o where o.orderStatus = 'SHIPPED' and o.createAt >= :from and o.createAt < :to "
+            + "group by function('format', o.createAt, 'yyyy-MM-dd') "
+            + "order by function('format', o.createAt, 'yyyy-MM-dd')")
+    List<Object[]> dailyRevenue(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    @Query("select od.variant.product.productName, sum(od.quantity) from OrderDetail od "
+            + "join Orders o on o.orderId = od.orderId where o.orderStatus = 'SHIPPED' "
+            + "and o.createAt >= :from and o.createAt < :to "
+            + "group by od.variant.product.productName order by sum(od.quantity) desc")
+    List<Object[]> bestSellingProducts(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to,
+                                       Pageable pageable);
 
     /** Đơn online chờ xử lý, quá hạn mà chưa thanh toán thành công */
     @Query("select o from Orders o where o.orderStatus = 'PENDING' and o.createAt < :cutoff "
