@@ -107,9 +107,8 @@
 								th:text="${it.variant.size?.sizeName}">Size</span> × <span
 								th:text="${it.quantity}">1</span>
 							</small>
-						</div> <span
-						th:text="${#numbers.formatDecimal(it.lineTotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0
-							₫</span>
+					</div> <span class="checkout-line-price"
+						th:text="${#numbers.formatDecimal(lineTotals[it.cartItemId], 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
 					</li>
 				</ul>
 				<div class="sum-row">

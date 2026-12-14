@@ -34,6 +34,8 @@ public class AdminProductForm {
     @Digits(integer = 16, fraction = 2, message = "Giá vượt quá giới hạn cho phép")
     private BigDecimal basePrice;
 
+    private Integer discountId;
+
     @NotBlank(message = "Vui lòng chọn trạng thái")
     @Pattern(regexp = "ACTIVE|INACTIVE|DRAFT", message = "Trạng thái không hợp lệ")
     private String status = "ACTIVE";

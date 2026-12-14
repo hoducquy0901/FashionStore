@@ -8,6 +8,8 @@ import com.fashionstore.entity.Size;
 import com.fashionstore.repository.ProductRepository;
 import com.fashionstore.repository.ProductVariantRepository;
 import com.fashionstore.service.ProductReviewService;
+import com.fashionstore.entity.Discount;
+import com.fashionstore.service.DiscountService;
 import com.fashionstore.service.ProductReviewService.ProductReviews;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -29,12 +31,14 @@ public class ProductController {
     private final ProductRepository productRepository;
     private final ProductVariantRepository variantRepository;
     private final ProductReviewService productReviewService;
+    private final DiscountService discountService;
 
     public ProductController(ProductRepository productRepository, ProductVariantRepository variantRepository,
-                             ProductReviewService productReviewService) {
+                             ProductReviewService productReviewService, DiscountService discountService) {
         this.productRepository = productRepository;
         this.variantRepository = variantRepository;
         this.productReviewService = productReviewService;
+        this.discountService = discountService;
     }
 
     @GetMapping("/product/{id}")
@@ -62,8 +66,12 @@ public class ProductController {
                 .min(Comparator.naturalOrder()).orElse(product.getBasePrice());
         BigDecimal max = variants.stream().map(ProductVariant::getPrice).filter(Objects::nonNull)
                 .max(Comparator.naturalOrder()).orElse(product.getBasePrice());
+        Discount discount = discountService.activeForProduct(product);
+        BigDecimal discountedMin = discountService.discountedPrice(min, discount);
+        BigDecimal discountedMax = discountService.discountedPrice(max, discount);
 
         model.addAttribute("product", product);
+        model.addAttribute("discount", discount);
         model.addAttribute("images", images);
         model.addAttribute("productImages", productImages);
         model.addAttribute("variantImages", variantImages);
@@ -75,8 +83,11 @@ public class ProductController {
         model.addAttribute("variants", variants);
         model.addAttribute("colors", colors.values());
         model.addAttribute("sizes", sizes.values());
-        model.addAttribute("minPrice", min);
+        model.addAttribute("minPrice", discountedMin);
+        model.addAttribute("originalMinPrice", min);
+        model.addAttribute("hasDiscount", discount != null && discountedMin.compareTo(min) < 0);
         model.addAttribute("hasRange", min != null && max != null && min.compareTo(max) != 0);
+        model.addAttribute("maxPrice", discountedMax);
         ProductReviews reviews = productReviewService.getVisibleReviews(id);
         model.addAttribute("productReviews", reviews.reviews());
         model.addAttribute("averageRating", reviews.averageRating());

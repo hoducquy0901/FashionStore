@@ -1830,3 +1830,52 @@ body:not(:has(.admin-nav)) .navbar {
 .product-review { padding: 18px 0; border-top: 1px solid #e9ece8; }
 .review-rating { color: #9a6a00; letter-spacing: 2px; font-size: 18px; }
 .product-review-comment { margin-top: 8px; white-space: pre-line; }
+.product-price-block { position: relative; }
+.product-price-block .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.product-price-block .price del, .original-price { color: #888; font-size: .88em; font-weight: 400; }
+.product-price-block .price strong { color: #c0392b; }
+.discount-badge { display: inline-block; padding: 4px 9px; border-radius: 999px; background: #c0392b; color: #fff; font-size: 12px; font-weight: 700; }
+.image-discount-badge { position: absolute; top: 12px; left: 12px; }
+.discounted-products { margin-top: 48px; }
+.detail-price-block { margin: 10px 0 18px; }
+.detail-price-block .price { display: block; }
+.detail-price-block .price del { display: block; margin-top: 5px; }
+.original-price { display: block; }
+.discount-management { width: auto; }
+.discount-table-wrap { width: 100%; }
+.discount-admin-table {
+	width: 100%;
+	min-width: 760px;
+	table-layout: fixed;
+	border-collapse: collapse;
+	background: #fff;
+	border: 1px solid var(--admin-line);
+	border-radius: 12px;
+	overflow: hidden;
+	box-shadow: 0 8px 24px rgb(25 31 21 / 5%);
+}
+.discount-admin-table th,
+.discount-admin-table td {
+	padding: 18px 20px;
+	text-align: left;
+	vertical-align: middle;
+	border-bottom: 1px solid var(--admin-line);
+	 overflow-wrap: anywhere;
+}
+.discount-admin-table th {
+	background: #f8f9f6;
+	color: #596057;
+	font-size: 13px;
+	font-weight: 700;
+}
+.discount-admin-table th:nth-child(1) { width: 27%; }
+.discount-admin-table th:nth-child(2) { width: 18%; }
+.discount-admin-table th:nth-child(3) { width: 24%; }
+.discount-admin-table th:nth-child(4) { width: 13%; }
+.discount-admin-table th:nth-child(5) { width: 18%; }
+.discount-admin-table tbody tr:last-child td { border-bottom: 0; }
+.discount-admin-table .action-buttons { margin: 0; }
+@media (max-width: 760px) {
+	.discount-admin-table th,
+	.discount-admin-table td { padding: 12px 14px; }
+}

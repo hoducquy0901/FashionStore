@@ -30,8 +30,16 @@
             <div class="product-info">
                 <h3><a th:href="@{/product/{id}(id=${p.productId})}" th:text="${p.productName}">Tên sản phẩm</a></h3>
                 <p class="brand" th:text="${p.brand}">Thương hiệu</p>
-                <p class="price"
-                   th:text="${#numbers.formatDecimal(p.basePrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</p>
+                <div class="product-price-block">
+                    <span class="discount-badge" th:if="${discounts[p.productId] != null}"
+                          th:text="${discounts[p.productId].discountType == 'PERCENTAGE' ? '-' + discounts[p.productId].discountValue + '%' : 'ĐANG GIẢM'}">SALE</span>
+                    <p class="price" th:if="${discounts[p.productId] != null}">
+                        <del th:text="${#numbers.formatDecimal(p.basePrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'"></del>
+                        <strong th:text="${#numbers.formatDecimal(salePrices[p.productId], 1, 'POINT', 0, 'COMMA')} + ' ₫'"></strong>
+                    </p>
+                    <p class="price" th:unless="${discounts[p.productId] != null}"
+                       th:text="${#numbers.formatDecimal(p.basePrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</p>
+                </div>
 
                 <div class="card-actions">
                     <form th:action="@{/cart/add}" method="post">
@@ -47,6 +55,40 @@
             </div>
         </div>
     </div>
+    <section class="discounted-products" th:if="${!#lists.isEmpty(discountedProducts)}">
+        <h2 class="section-title">Sản phẩm đang giảm giá</h2>
+        <div class="product-grid">
+            <div class="product-card" th:each="p : ${discountedProducts}">
+                <a class="product-img" th:href="@{/product/{id}(id=${p.productId})}">
+                    <img th:if="${p.mainImageUrl != null}" th:src="@{${p.mainImageUrl}}" th:alt="${p.productName}">
+                    <span th:if="${p.mainImageUrl == null}" class="no-img">Chưa có ảnh</span>
+                </a>
+                <div class="product-info">
+                    <h3><a th:href="@{/product/{id}(id=${p.productId})}" th:text="${p.productName}">Sản phẩm</a></h3>
+                    <p class="brand" th:text="${p.brand}">Thương hiệu</p>
+                    <div class="product-price-block">
+                        <span class="discount-badge"
+                              th:text="${discountedRules[p.productId].discountType == 'PERCENTAGE' ? '-' + discountedRules[p.productId].discountValue + '%' : 'ĐANG GIẢM'}">SALE</span>
+                        <p class="price">
+                            <del th:text="${#numbers.formatDecimal(p.basePrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'"></del>
+                            <strong th:text="${#numbers.formatDecimal(discountedPrices[p.productId], 1, 'POINT', 0, 'COMMA')} + ' ₫'"></strong>
+                        </p>
+                    </div>
+                    <div class="card-actions">
+                        <form th:action="@{/cart/add}" method="post">
+                            <input type="hidden" name="productId" th:value="${p.productId}">
+                            <button type="submit" class="btn btn-outline btn-sm">Thêm vào giỏ</button>
+                        </form>
+                        <form th:action="@{/cart/add}" method="post">
+                            <input type="hidden" name="productId" th:value="${p.productId}">
+                            <input type="hidden" name="buyNow" value="true">
+                            <button type="submit" class="btn btn-sm">Mua ngay</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 </main>
 
 <footer th:replace="~{fragments/footer :: siteFooter}"></footer>

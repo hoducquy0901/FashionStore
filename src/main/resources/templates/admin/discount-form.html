@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Thiết lập discount - FashionStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<div th:replace="~{fragments/admin-nav :: nav('discounts')}"></div>
+<main class="container admin-products">
+    <div class="flash flash-err" th:if="${adminError}" th:text="${adminError}"></div>
+    <div class="page-head"><h1 class="section-title" th:text="${form.discountId == null ? 'Tạo discount' : 'Chỉnh sửa discount'}">Discount</h1>
+        <a class="btn btn-secondary" th:href="@{/admin/discounts}">Quay lại</a></div>
+    <section class="admin-panel">
+        <form th:action="@{/admin/discounts/save}" th:object="${form}" method="post" class="admin-form-grid">
+            <input type="hidden" th:field="*{discountId}">
+            <label class="wide-field">Tên discount
+                <input type="text" th:field="*{discountName}" maxlength="100" required>
+                <small class="field-error" th:if="${#fields.hasErrors('discountName')}" th:errors="*{discountName}"></small>
+            </label>
+            <label>Loại discount
+                <select th:field="*{discountType}" required>
+                    <option th:each="type : ${discountTypes}" th:value="${type.key}" th:text="${type.value}"></option>
+                </select>
+                <small class="field-error" th:if="${#fields.hasErrors('discountType')}" th:errors="*{discountType}"></small>
+            </label>
+            <label>Giá trị giảm
+                <input type="number" th:field="*{discountValue}" min="0.01" step="0.01" required>
+                <small class="field-error" th:if="${#fields.hasErrors('discountValue')}" th:errors="*{discountValue}"></small>
+            </label>
+            <label>Mức giảm tối đa (chỉ dùng cho %)
+                <input type="number" th:field="*{maxDiscountAmount}" min="0.01" step="0.01">
+                <small class="field-error" th:if="${#fields.hasErrors('maxDiscountAmount')}" th:errors="*{maxDiscountAmount}"></small>
+            </label>
+            <label>Bắt đầu
+                <input type="datetime-local" th:field="*{startDate}" required>
+                <small class="field-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></small>
+            </label>
+            <label>Kết thúc
+                <input type="datetime-local" th:field="*{endDate}" required>
+                <small class="field-error" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></small>
+            </label>
+            <div class="wide-field form-actions"><button class="btn" type="submit">Lưu discount</button></div>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

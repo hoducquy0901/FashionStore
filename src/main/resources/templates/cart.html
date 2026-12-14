@@ -41,7 +41,11 @@
                             </div>
                         </div>
                     </td>
-                    <td th:text="${#numbers.formatDecimal(it.variant.price, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                    <td>
+                        <del class="original-price" th:if="${unitPrices[it.cartItemId].compareTo(it.variant.price) < 0}"
+                             th:text="${#numbers.formatDecimal(it.variant.price, 1, 'POINT', 0, 'COMMA')} + ' ₫'"></del>
+                        <span class="price" th:text="${#numbers.formatDecimal(unitPrices[it.cartItemId], 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                    </td>
                     <td>
                         <form th:action="@{/cart/update}" method="post">
                             <input type="hidden" name="cartItemId" th:value="${it.cartItemId}">
@@ -49,8 +53,7 @@
                                    th:value="${it.quantity}" onchange="this.form.submit()">
                         </form>
                     </td>
-                    <td class="line-total"
-                        th:text="${#numbers.formatDecimal(it.lineTotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                    <td class="line-total" th:text="${#numbers.formatDecimal(lineTotals[it.cartItemId], 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
                     <td>
                         <form th:action="@{/cart/remove}" method="post">
                             <input type="hidden" name="cartItemId" th:value="${it.cartItemId}">

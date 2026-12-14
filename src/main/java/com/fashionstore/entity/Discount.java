@@ -48,7 +48,7 @@ public class Discount {
     @Column(name = "updatedBy")
     private Integer updatedBy;
 
-    @Column(name = "updatedAt")
+    @Transient
     private java.time.LocalDateTime updatedAt;
 
 }

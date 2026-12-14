@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -30,12 +31,13 @@ public class OrderService {
     private final OrderStatusHistoryRepository historyRepository;
     private final PaymentRepository paymentRepository;
     private final InventoryRepository inventoryRepository;
+    private final DiscountService discountService;
 
     public OrderService(UserRepository userRepository, CartRepository cartRepository,
                         CartItemRepository cartItemRepository, AddressRepository addressRepository,
                         OrdersRepository orderRepository, OrderDetailRepository orderDetailRepository,
                         OrderStatusHistoryRepository historyRepository, PaymentRepository paymentRepository,
-                        InventoryRepository inventoryRepository) {
+                        InventoryRepository inventoryRepository, DiscountService discountService) {
         this.userRepository = userRepository;
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
@@ -45,6 +47,7 @@ public class OrderService {
         this.historyRepository = historyRepository;
         this.paymentRepository = paymentRepository;
         this.inventoryRepository = inventoryRepository;
+        this.discountService = discountService;
     }
 
     public BigDecimal shippingFee(BigDecimal total) {
@@ -81,6 +84,9 @@ public class OrderService {
 
         // Kiểm tra còn bán, tính tiền, giữ chỗ tồn kho
         BigDecimal total = BigDecimal.ZERO;
+        var discounts = discountService.activeForProducts(
+                items.stream().map(item -> item.getVariant().getProduct()).toList());
+        Map<Integer, BigDecimal> salePrices = new java.util.HashMap<>();
         for (CartItem it : items) {
             ProductVariant v = it.getVariant();
             String name = v.getProduct().getProductName();
@@ -90,7 +96,10 @@ public class OrderService {
             if (inventoryRepository.reserve(v.getVariantId(), it.getQuantity()) == 0) {
                 throw new InsufficientStockException("Sản phẩm \"" + name + "\" không đủ hàng trong kho");
             }
-            total = total.add(it.getLineTotal());
+            BigDecimal salePrice = discountService.discountedPrice(v.getPrice(),
+                    discounts.get(v.getProduct().getDiscountId()));
+            salePrices.put(it.getCartItemId(), salePrice);
+            total = total.add(salePrice.multiply(BigDecimal.valueOf(it.getQuantity())));
         }
         BigDecimal fee = shippingFee(total);
 
@@ -112,9 +121,11 @@ public class OrderService {
             d.setOrderId(order.getOrderId());
             d.setVariant(it.getVariant());
             d.setQuantity(it.getQuantity());
-            d.setUnitPrice(it.getVariant().getPrice());
-            d.setSubTotal(it.getLineTotal());
-            d.setDiscountAmount(BigDecimal.ZERO);
+            BigDecimal originalPrice = it.getVariant().getPrice();
+            BigDecimal salePrice = salePrices.get(it.getCartItemId());
+            d.setUnitPrice(salePrice);
+            d.setSubTotal(salePrice.multiply(BigDecimal.valueOf(it.getQuantity())));
+            d.setDiscountAmount(originalPrice.subtract(salePrice).multiply(BigDecimal.valueOf(it.getQuantity())));
             orderDetailRepository.save(d);
         }
 

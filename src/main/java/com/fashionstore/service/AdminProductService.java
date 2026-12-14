@@ -12,14 +12,17 @@ import com.fashionstore.entity.Color;
 import com.fashionstore.entity.Product;
 import com.fashionstore.entity.ProductImage;
 import com.fashionstore.entity.ProductVariant;
+import com.fashionstore.entity.Discount;
 import com.fashionstore.entity.Size;
 import com.fashionstore.repository.CategoryRepository;
+import com.fashionstore.repository.DiscountRepository;
 import com.fashionstore.repository.ColorRepository;
 import com.fashionstore.repository.ProductImageRepository;
 import com.fashionstore.repository.ProductRepository;
 import com.fashionstore.repository.ProductVariantRepository;
 import com.fashionstore.repository.SizeRepository;
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -34,10 +37,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class AdminProductService {
+    private static final BigDecimal XL_PRICE_SURCHARGE = new BigDecimal("20000");
+
     private final ProductRepository productRepository;
     private final ProductVariantRepository variantRepository;
     private final ProductImageRepository imageRepository;
     private final CategoryRepository categoryRepository;
+    private final DiscountRepository discountRepository;
     private final SizeRepository sizeRepository;
     private final ColorRepository colorRepository;
     private final ProductImageStorageService imageStorage;
@@ -47,6 +53,7 @@ public class AdminProductService {
                                ProductVariantRepository variantRepository,
                                ProductImageRepository imageRepository,
                                CategoryRepository categoryRepository,
+                               DiscountRepository discountRepository,
                                SizeRepository sizeRepository,
                                ColorRepository colorRepository,
                                ProductImageStorageService imageStorage,
@@ -55,6 +62,7 @@ public class AdminProductService {
         this.variantRepository = variantRepository;
         this.imageRepository = imageRepository;
         this.categoryRepository = categoryRepository;
+        this.discountRepository = discountRepository;
         this.sizeRepository = sizeRepository;
         this.colorRepository = colorRepository;
         this.imageStorage = imageStorage;
@@ -125,6 +133,9 @@ public class AdminProductService {
         if (!categoryRepository.existsById(form.getCategoryId())) {
             throw new IllegalArgumentException("Danh mục không tồn tại");
         }
+        if (form.getDiscountId() != null && !discountRepository.existsById(form.getDiscountId())) {
+            throw new IllegalArgumentException("Chương trình giảm giá không tồn tại");
+        }
         Product product = form.getProductId() == null ? new Product() : getProduct(form.getProductId());
         boolean creating = product.getProductId() == null;
         product.setCategoryId(form.getCategoryId());
@@ -132,13 +143,31 @@ public class AdminProductService {
         product.setDescription(blankToNull(form.getDescription()));
         product.setBrand(blankToNull(form.getBrand()));
         product.setBasePrice(form.getBasePrice());
+        product.setDiscountId(form.getDiscountId());
         product.setStatus(form.getStatus());
         if (creating) {
             product.setCreatedAt(LocalDateTime.now());
         } else {
             product.setUpdatedAt(LocalDateTime.now());
         }
-        return productRepository.save(product).getProductId();
+        Product savedProduct = productRepository.save(product);
+        if (!creating) {
+            syncVariantPricesToBasePrice(savedProduct.getProductId(), form.getBasePrice());
+        }
+        return savedProduct.getProductId();
+    }
+
+    private void syncVariantPricesToBasePrice(Integer productId, BigDecimal basePrice) {
+        List<ProductVariant> variants = variantRepository.findAllForAdmin(productId);
+        for (ProductVariant variant : variants) {
+            BigDecimal price = basePrice;
+            String sizeName = variant.getSize() == null ? null : variant.getSize().getSizeName();
+            if (sizeName != null && "XL".equalsIgnoreCase(sizeName.trim())) {
+                price = price.add(XL_PRICE_SURCHARGE);
+            }
+            variant.setPrice(price);
+        }
+        variantRepository.saveAll(variants);
     }
 
     @Transactional
@@ -256,6 +285,11 @@ public class AdminProductService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<Discount> getDiscountOptions() {
+        return discountRepository.findAllByOrderByCreatedAtDesc();
+    }
+
     private Product getProduct(Integer productId) {
         return productRepository.findById(productId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm"));
@@ -287,6 +321,7 @@ public class AdminProductService {
         form.setDescription(product.getDescription());
         form.setBrand(product.getBrand());
         form.setBasePrice(product.getBasePrice());
+        form.setDiscountId(product.getDiscountId());
         form.setStatus(product.getStatus());
         return form;
     }

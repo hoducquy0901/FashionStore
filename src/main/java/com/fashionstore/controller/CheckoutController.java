@@ -9,9 +9,13 @@ import com.fashionstore.exception.OrderException;
 import com.fashionstore.exception.InsufficientStockException;
 import com.fashionstore.service.CartService;
 import com.fashionstore.service.OrderService;
+import com.fashionstore.service.DiscountService;
+import com.fashionstore.entity.Discount;
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -27,10 +31,12 @@ public class CheckoutController {
 
 	private final CartService cartService;
 	private final OrderService orderService;
+	private final DiscountService discountService;
 
-	public CheckoutController(CartService cartService, OrderService orderService) {
+	public CheckoutController(CartService cartService, OrderService orderService, DiscountService discountService) {
 		this.cartService = cartService;
 		this.orderService = orderService;
+		this.discountService = discountService;
 	}
 
 	@GetMapping
@@ -80,9 +86,18 @@ public class CheckoutController {
 	}
 
 	private void fill(Model model, List<CartItem> items, List<Address> addresses, String email) {
-		BigDecimal total = items.stream().map(CartItem::getLineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+		Map<Integer, Discount> discounts = discountService.activeForProducts(
+				items.stream().map(item -> item.getVariant().getProduct()).toList());
+		Map<Integer, BigDecimal> unitPrices = items.stream().collect(Collectors.toMap(CartItem::getCartItemId,
+				item -> discountService.discountedPrice(item.getVariant().getPrice(),
+						discounts.get(item.getVariant().getProduct().getDiscountId()))));
+		Map<Integer, BigDecimal> lineTotals = items.stream().collect(Collectors.toMap(CartItem::getCartItemId,
+				item -> unitPrices.get(item.getCartItemId()).multiply(BigDecimal.valueOf(item.getQuantity()))));
+		BigDecimal total = lineTotals.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
 		BigDecimal fee = orderService.shippingFee(total);
 		model.addAttribute("items", items);
+		model.addAttribute("unitPrices", unitPrices);
+		model.addAttribute("lineTotals", lineTotals);
 		model.addAttribute("addresses", addresses);
 		model.addAttribute("total", total);
 		model.addAttribute("shippingFee", fee);

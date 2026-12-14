@@ -38,10 +38,16 @@
     <div class="detail-info">
         <h1 th:text="${product.productName}">Tên sản phẩm</h1>
         <p class="brand" th:text="${product.brand}">Thương hiệu</p>
-        <p class="price big">
-            <span id="price-prefix" th:if="${hasRange}">Từ </span><span id="price"
-                  th:text="${#numbers.formatDecimal(minPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
-        </p>
+        <div class="product-price-block detail-price-block">
+            <span class="discount-badge" th:if="${hasDiscount}"
+                  th:text="${discount.discountType == 'PERCENTAGE' ? '-' + discount.discountValue + '%' : 'ĐANG GIẢM'}">SALE</span>
+            <p class="price big">
+                <span id="price-prefix" th:if="${hasRange}">Từ </span><span id="price"
+                      th:text="${#numbers.formatDecimal(minPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                <del id="original-price" th:if="${hasDiscount}"
+                     th:text="${'Giá gốc: ' + #numbers.formatDecimal(originalMinPrice, 1, 'POINT', 0, 'COMMA') + ' ₫'}"></del>
+            </p>
+        </div>
         <p th:if="${#lists.isEmpty(variants)}" class="empty">Sản phẩm tạm thời hết hàng.</p>
 
         <form id="add-form" th:action="@{/cart/add}" method="post" th:unless="${#lists.isEmpty(variants)}">
@@ -89,6 +95,8 @@
             <i th:each="v : ${variants}"
                th:attr="data-id=${v.variantId},data-color=${v.color?.colorId},data-size=${v.size?.sizeId},data-price=${v.price}"></i>
         </div>
+        <i id="discount-data" hidden th:if="${hasDiscount}"
+           th:attr="data-type=${discount.discountType},data-value=${discount.discountValue},data-max=${discount.maxDiscountAmount}"></i>
     </div>
 </main>
 

@@ -11,6 +11,7 @@ import java.util.List;
 public interface ProductRepository extends JpaRepository<Product, Integer> {
     List<Product> findTop8ByStatusOrderByCreatedAtDesc(String status);
     List<Product> findByCategoryIdAndStatus(Integer categoryId, String status);
+    List<Product> findByStatus(String status);
 
     boolean existsByCategoryId(Integer categoryId);
 

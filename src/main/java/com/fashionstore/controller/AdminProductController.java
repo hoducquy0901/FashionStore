@@ -194,6 +194,7 @@ public class AdminProductController {
         model.addAttribute("categoryOptions", productService.getCategoryOptions());
         model.addAttribute("sizes", productService.getSizeOptions());
         model.addAttribute("colors", productService.getColorOptions());
+        model.addAttribute("discountOptions", productService.getDiscountOptions());
         if (productId != null) {
             try {
                 AdminProductEditor editor = productService.getEditor(productId);

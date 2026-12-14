@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý giảm giá - FashionStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<div th:replace="~{fragments/admin-nav :: nav('discounts')}"></div>
+<main class="container admin-products discount-management">
+    <div class="flash flash-ok" th:if="${adminMessage}" th:text="${adminMessage}"></div>
+    <div class="flash flash-err" th:if="${adminError}" th:text="${adminError}"></div>
+    <div class="page-head">
+        <div><h1 class="section-title">Chương trình giảm giá</h1>
+            <p class="muted">Tạo discount và gán cho sản phẩm trong màn hình chỉnh sửa sản phẩm.</p></div>
+        <a class="btn" th:href="@{/admin/discounts/new}">Tạo discount</a>
+    </div>
+    <form class="admin-product-filter" method="get" th:action="@{/admin/discounts}">
+        <input type="search" name="keyword" th:value="${keyword}" placeholder="Tìm theo tên discount">
+        <button class="btn btn-secondary" type="submit">Tìm</button>
+    </form>
+    <p class="empty" th:if="${#lists.isEmpty(discounts)}">Chưa có chương trình giảm giá.</p>
+    <div class="table-wrap discount-table-wrap" th:unless="${#lists.isEmpty(discounts)}">
+        <table class="discount-admin-table">
+            <thead><tr><th>Tên</th><th>Mức giảm</th><th>Thời hạn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody><tr th:each="discount : ${discounts}">
+                <td th:text="${discount.discountName}">Discount</td>
+                <td th:text="${discount.discountType == 'PERCENTAGE' ? discount.discountValue + '%' : #numbers.formatDecimal(discount.discountValue, 1, 'POINT', 0, 'COMMA') + ' ₫'}">10%</td>
+                <td><span th:text="${#temporals.format(discount.startDate, 'dd/MM/yyyy HH:mm')}"></span><br>
+                    <span th:text="${#temporals.format(discount.endDate, 'dd/MM/yyyy HH:mm')}"></span></td>
+                <td><span class="product-status" th:classappend="${discount.status == 'ACTIVE'} ? 'status-active' : 'status-inactive'" th:text="${discount.status}">ACTIVE</span></td>
+                <td><div class="action-buttons">
+                    <a class="btn btn-secondary btn-small" th:href="@{/admin/discounts/{id}(id=${discount.discountId})}">Sửa</a>
+                    <form th:action="@{/admin/discounts/{id}/toggle(id=${discount.discountId})}" method="post">
+                        <button class="btn btn-small" type="submit" th:text="${discount.status == 'ACTIVE' ? 'Tắt' : 'Bật'}">Tắt</button>
+                    </form>
+                </div></td>
+            </tr></tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

@@ -43,6 +43,14 @@
                 <input type="number" th:field="*{basePrice}" min="0" step="1000" required>
                 <small class="field-error" th:if="${#fields.hasErrors('basePrice')}" th:errors="*{basePrice}"></small>
             </label>
+            <label>Giảm giá áp dụng
+                <select th:field="*{discountId}">
+                    <option value="">Không áp dụng giảm giá</option>
+                    <option th:each="discount : ${discountOptions}" th:value="${discount.discountId}"
+                            th:text="${discount.discountName + ' · ' + (discount.discountType == 'PERCENTAGE' ? discount.discountValue + '%' : #numbers.formatDecimal(discount.discountValue, 1, 'POINT', 0, 'COMMA') + ' ₫') + ' (' + discount.status + ')'}"></option>
+                </select>
+                <small class="muted">Chỉ discount đang bật và trong thời hạn mới được áp dụng. <a th:href="@{/admin/discounts}">Quản lý discount</a></small>
+            </label>
             <label>Trạng thái
                 <select name="status" required>
                     <option th:each="entry : ${productStatuses}" th:value="${entry.key}" th:text="${entry.value}"></option>

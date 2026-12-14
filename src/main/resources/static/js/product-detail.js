@@ -72,6 +72,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var priceEl = document.getElementById('price');
     var prefixEl = document.getElementById('price-prefix');
     var defaultPrice = priceEl.textContent;
+    var originalPriceEl = document.getElementById('original-price');
+    var discountData = document.getElementById('discount-data');
+    var discountType = discountData ? discountData.dataset.type : null;
+    var discountValue = discountData ? parseFloat(discountData.dataset.value) : 0;
+    var discountMax = discountData && discountData.dataset.max ? parseFloat(discountData.dataset.max) : null;
     var variantInput = document.getElementById('variantId');
     var colorName = document.getElementById('color-name');
     var sizeName = document.getElementById('size-name');
@@ -83,6 +88,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function formatPrice(value) {
         return value.toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function salePrice(value) {
+        if (!discountType) return value;
+        var amount = discountType === 'PERCENTAGE' ? value * discountValue / 100 : discountValue;
+        if (discountMax !== null) amount = Math.min(amount, discountMax);
+        return Math.max(0, value - Math.min(value, amount));
     }
 
     function matches(variant) {
@@ -118,7 +130,8 @@ document.addEventListener('DOMContentLoaded', function () {
         var ready = (!needColor || selectedColor) && (!needSize || selectedSize);
         var variant = ready ? variants.find(matches) : null;
         if (variant) {
-            priceEl.textContent = formatPrice(variant.price);
+            priceEl.textContent = formatPrice(salePrice(variant.price));
+            if (originalPriceEl) originalPriceEl.textContent = 'Giá gốc: ' + formatPrice(variant.price);
             variantInput.value = variant.id;
             if (prefixEl) prefixEl.style.display = 'none';
             message.textContent = '';
