@@ -118,7 +118,7 @@ uploads/products  ảnh sản phẩm do admin tải lên (ngoài resources, khô
    ```bash
    mvn spring-boot:run
    ```
-4. **Mở trình duyệt:** `http://localhost:8080`.
+4. **Mở trình duyệt:** `http://localhost:5173`.
 5. **Tạo tài khoản admin:** đăng ký một tài khoản trên `/register`, rồi nâng quyền bằng SQL:
    ```sql
    UPDATE [USER]
@@ -157,7 +157,7 @@ spring.servlet.multipart.max-request-size=40MB
 vnpay.tmn-code=${VNPAY_TMN_CODE:}
 vnpay.hash-secret=${VNPAY_HASH_SECRET:}
 vnpay.pay-url=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
-vnpay.return-url=http://localhost:8080/payment/vnpay/return
+vnpay.return-url=http://localhost:5173/payment/vnpay/return
 
 # Thông tin chuyển khoản hiển thị cho khách (tùy chọn)
 shop.bank.name=Vietcombank

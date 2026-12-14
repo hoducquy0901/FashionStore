@@ -7,6 +7,7 @@ import com.fashionstore.service.InventoryService.InventoryHistory;
 import com.fashionstore.service.InventoryService.InventoryPage;
 import com.fashionstore.util.InventoryConstants;
 import java.security.Principal;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,6 +22,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/inventory")
 public class AdminInventoryController {
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
 
     private final InventoryService inventoryService;
     private final CurrentUserService currentUser;
@@ -61,7 +64,7 @@ public class AdminInventoryController {
         redirect.addAttribute("keyword", keyword);
         redirect.addAttribute("lowOnly", lowOnly);
         redirect.addAttribute("page", page);
-        return "redirect:/admin/inventory";
+        return "redirect:" + frontendUrl + "/admin/inventory";
     }
 
     @GetMapping("/{inventoryId}/history")

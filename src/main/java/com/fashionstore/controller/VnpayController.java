@@ -7,13 +7,15 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.security.Principal;
 import java.util.HashMap;
 import java.util.Map;
+import java.net.URI;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @Controller
 @RequestMapping("/payment/vnpay")
@@ -28,6 +30,12 @@ public class VnpayController {
 
     private final PaymentService paymentService;
 
+    @Value("${vnpay.return-url}")
+    private String vnpayReturnUrl;
+
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
+
     public VnpayController(PaymentService paymentService) {
         this.paymentService = paymentService;
     }
@@ -35,19 +43,18 @@ public class VnpayController {
     /** Bước 1: tạo URL và chuyển khách sang VNPay (cần đăng nhập) */
     @GetMapping("/pay/{orderCode}")
     public String pay(@PathVariable String orderCode, HttpServletRequest request,
-                      Principal principal, RedirectAttributes redirect) {
+                      Principal principal) {
         try {
             String url = paymentService.createVnpayUrl(principal.getName(), orderCode, clientIp(request));
             return "redirect:" + url;
         } catch (OrderException e) {
-            redirect.addFlashAttribute("orderError", e.getMessage());
-            return "redirect:/orders/" + orderCode;
+            return "redirect:" + frontendUrl + "/orders/" + orderCode + "?error=" + enc(e.getMessage());
         }
     }
 
     /** Bước 2: khách được VNPay đưa về đây, hiển thị kết quả */
     @GetMapping("/return")
-    public String vnpayReturn(HttpServletRequest request, Model model) {
+    public String vnpayReturn(HttpServletRequest request) {
         VnpayResult r = paymentService.confirmVnpay(vnpParams(request));
 
         String status;
@@ -65,11 +72,12 @@ public class VnpayController {
             status = "FAILED";
             message = RESPONSE_MESSAGES.getOrDefault(code, "Giao dịch không thành công.");
         }
-        model.addAttribute("status", status);
-        model.addAttribute("message", message);
-        model.addAttribute("orderCode", r.getOrderCode());
-        model.addAttribute("amount", r.getAmount());
-        return "payment-result";
+        StringBuilder query = new StringBuilder("status=").append(status).append("&message=").append(enc(message));
+        if (r.getOrderCode() != null) query.append("&orderCode=").append(enc(r.getOrderCode()));
+        if (r.getAmount() != null) query.append("&amount=").append(r.getAmount().toPlainString());
+        URI callbackUri = URI.create(vnpayReturnUrl);
+        String resultUrl = callbackUri.getScheme() + "://" + callbackUri.getRawAuthority() + "/payment/result?" + query;
+        return "redirect:" + resultUrl;
     }
 
     /** Bước 3: VNPay gọi server để thông báo kết quả (IPN) */
@@ -99,4 +107,6 @@ public class VnpayController {
         ip = (ip == null || ip.isBlank()) ? request.getRemoteAddr() : ip.split(",")[0].trim();
         return ip.contains(":") ? "127.0.0.1" : ip;   // localhost IPv6 (::1) đổi về IPv4
     }
+
+    private String enc(String value) { return URLEncoder.encode(value, StandardCharsets.UTF_8); }
 }

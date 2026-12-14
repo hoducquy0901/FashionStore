@@ -7,6 +7,7 @@ import com.fashionstore.service.AdminProductService;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -27,6 +28,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/products")
 public class AdminProductController {
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
     private static final Map<String, String> PRODUCT_STATUSES = Map.of(
             "ACTIVE", "Đang bán", "INACTIVE", "Ngừng bán", "DRAFT", "Bản nháp");
     private static final Map<String, String> VARIANT_STATUSES = Map.of(
@@ -78,7 +81,7 @@ public class AdminProductController {
         try {
             Integer productId = productService.saveProduct(form);
             redirect.addFlashAttribute("adminMessage", "Đã lưu thông tin sản phẩm");
-            return "redirect:/admin/products/" + productId;
+            return "redirect:" + frontendUrl + "/admin/products/" + productId;
         } catch (IllegalArgumentException exception) {
             model.addAttribute("adminError", exception.getMessage());
             prepareForm(model, form, form.getProductId());
@@ -92,7 +95,7 @@ public class AdminProductController {
                              BindingResult binding, RedirectAttributes redirect) {
         if (binding.hasErrors()) {
             redirect.addFlashAttribute("adminError", firstError(binding));
-            return "redirect:/admin/products/" + productId + "#variants";
+            return "redirect:" + frontendUrl + "/admin/products/" + productId + "#variants";
         }
         try {
             productService.saveVariant(productId, null, form);
@@ -100,7 +103,7 @@ public class AdminProductController {
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("adminError", exception.getMessage());
         }
-        return "redirect:/admin/products/" + productId + "#variants";
+        return "redirect:" + frontendUrl + "/admin/products/" + productId + "#variants";
     }
 
     @PostMapping("/{productId}/variants/{variantId}")
@@ -109,7 +112,7 @@ public class AdminProductController {
                                BindingResult binding, RedirectAttributes redirect) {
         if (binding.hasErrors()) {
             redirect.addFlashAttribute("adminError", firstError(binding));
-            return "redirect:/admin/products/" + productId + "#variants";
+            return "redirect:" + frontendUrl + "/admin/products/" + productId + "#variants";
         }
         try {
             productService.saveVariant(productId, variantId, form);
@@ -117,7 +120,7 @@ public class AdminProductController {
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("adminError", exception.getMessage());
         }
-        return "redirect:/admin/products/" + productId + "#variants";
+        return "redirect:" + frontendUrl + "/admin/products/" + productId + "#variants";
     }
 
     @PostMapping("/{productId}/variants/{variantId}/deactivate")
@@ -129,7 +132,7 @@ public class AdminProductController {
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("adminError", exception.getMessage());
         }
-        return "redirect:/admin/products/" + productId + "#variants";
+        return "redirect:" + frontendUrl + "/admin/products/" + productId + "#variants";
     }
 
     @PostMapping("/{productId}/images")
@@ -144,7 +147,7 @@ public class AdminProductController {
         } catch (IllegalArgumentException | IllegalStateException exception) {
             redirect.addFlashAttribute("adminError", exception.getMessage());
         }
-        return "redirect:/admin/products/" + productId + "#images";
+        return "redirect:" + frontendUrl + "/admin/products/" + productId + "#images";
     }
 
     @PostMapping("/{productId}/images/{imageId}/main")
@@ -156,7 +159,7 @@ public class AdminProductController {
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("adminError", exception.getMessage());
         }
-        return "redirect:/admin/products/" + productId + "#images";
+        return "redirect:" + frontendUrl + "/admin/products/" + productId + "#images";
     }
 
     @PostMapping("/{productId}/images/{imageId}/delete")
@@ -168,7 +171,7 @@ public class AdminProductController {
         } catch (IllegalArgumentException | IllegalStateException exception) {
             redirect.addFlashAttribute("adminError", exception.getMessage());
         }
-        return "redirect:/admin/products/" + productId + "#images";
+        return "redirect:" + frontendUrl + "/admin/products/" + productId + "#images";
     }
 
     @org.springframework.web.bind.annotation.ExceptionHandler(MaxUploadSizeExceededException.class)

@@ -1,6 +1,7 @@
 package com.fashionstore.controller;
 
 import com.fashionstore.service.AdminAttributesService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +14,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/attributes")
 public class AdminAttributesController {
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
     private final AdminAttributesService attributesService;
 
     public AdminAttributesController(AdminAttributesService attributesService) {
@@ -97,6 +100,6 @@ public class AdminAttributesController {
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("adminError", exception.getMessage());
         }
-        return "redirect:/admin/attributes";
+        return "redirect:" + frontendUrl + "/admin/attributes";
     }
 }

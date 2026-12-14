@@ -39,7 +39,7 @@
 					<div class="account-dropdown">
 						<a th:if="${isAdmin or isStaff}" th:href="@{/admin/orders}">Quản trị</a>
 						<a th:href="@{/orders}">Đơn hàng</a>
-						<form th:action="@{/logout}" method="post"><button type="submit">Đăng xuất</button></form>
+						<form th:action="@{/api/auth/logout}" method="post"><button type="submit">Đăng xuất</button></form>
 					</div>
 				</div>
 			</div>

@@ -6,6 +6,7 @@ import com.fashionstore.service.OrderManagementService;
 import com.fashionstore.service.OrderManagementService.AdminOrderPage;
 import com.fashionstore.service.OrderManagementService.AdminOrderView;
 import java.security.Principal;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +21,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/orders")
 public class AdminOrderController {
+	@Value("${app.frontend-url:http://localhost:5173}")
+	private String frontendUrl;
 
 	private final OrderManagementService managementService;
 	private final UserRepository userRepository;
@@ -71,7 +74,7 @@ public class AdminOrderController {
 		} catch (OrderException e) {
 			redirect.addFlashAttribute("adminError", e.getMessage());
 		}
-		return "redirect:/admin/orders/" + orderCode;
+		return "redirect:" + frontendUrl + "/admin/orders/" + orderCode;
 	}
 
 	@PostMapping("/{orderCode}/mark-paid")
@@ -82,7 +85,7 @@ public class AdminOrderController {
 		} catch (OrderException e) {
 			redirect.addFlashAttribute("adminError", e.getMessage());
 		}
-		return "redirect:/admin/orders/" + orderCode;
+		return "redirect:" + frontendUrl + "/admin/orders/" + orderCode;
 	}
 
 	@PostMapping("/{orderCode}/handover")
@@ -93,7 +96,7 @@ public class AdminOrderController {
 		} catch (OrderException e) {
 			redirect.addFlashAttribute("adminError", e.getMessage());
 		}
-		return "redirect:/admin/orders/" + orderCode;
+		return "redirect:" + frontendUrl + "/admin/orders/" + orderCode;
 	}
 
 	@PostMapping("/{orderCode}/refund")
@@ -104,7 +107,7 @@ public class AdminOrderController {
 		} catch (OrderException e) {
 			redirect.addFlashAttribute("adminError", e.getMessage());
 		}
-		return "redirect:/admin/orders/" + orderCode;
+		return "redirect:" + frontendUrl + "/admin/orders/" + orderCode;
 	}
 
 	private Integer actorId(Principal principal) {

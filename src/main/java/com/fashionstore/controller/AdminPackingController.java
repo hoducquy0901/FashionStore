@@ -7,6 +7,7 @@ import com.fashionstore.service.OrderPackingService;
 import java.nio.file.Path;
 import java.security.Principal;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -25,6 +26,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/packing")
 public class AdminPackingController {
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
+
     private final OrderPackingService packingService;
     private final OrderPackingPdfService pdfService;
     private final UserRepository userRepository;
@@ -57,7 +61,7 @@ public class AdminPackingController {
         } catch (OrderException e) {
             redirect.addFlashAttribute("packingError", e.getMessage());
         }
-        return "redirect:/admin/packing";
+        return "redirect:" + frontendUrl + "/admin/packing";
     }
 
     @PostMapping("/orders/{orderCode}/skip")
@@ -68,7 +72,7 @@ public class AdminPackingController {
         } catch (OrderException e) {
             redirect.addFlashAttribute("packingError", e.getMessage());
         }
-        return "redirect:/admin/packing";
+        return "redirect:" + frontendUrl + "/admin/packing";
     }
 
     @GetMapping("/orders/{orderCode}/pdf")

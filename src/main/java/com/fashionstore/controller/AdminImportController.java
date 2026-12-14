@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpSession;
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,6 +27,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/imports")
 public class AdminImportController {
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
 
     private final ImportService importService;
     private final CurrentUserService currentUser;
@@ -73,7 +76,7 @@ public class AdminImportController {
             redirect.addFlashAttribute("adminError",
                     "Phiếu nhập này đã được gửi trước đó hoặc trang đã hết hạn nên hệ thống không tạo thêm "
                     + "để tránh nhập trùng. Vui lòng kiểm tra danh sách phiếu nhập trước khi tạo lại.");
-            return "redirect:/admin/imports";
+            return "redirect:" + frontendUrl + "/admin/imports";
         }
 
         boolean confirmNow = "confirm".equals(action);
@@ -82,10 +85,10 @@ public class AdminImportController {
                     note, variantId, quantity, unitCost, confirmNow);
             redirect.addFlashAttribute("adminMessage",
                     confirmNow ? "Đã tạo phiếu và nhập kho thành công" : "Đã lưu phiếu nhập nháp");
-            return "redirect:/admin/imports/" + r.getReceiptCode();
+            return "redirect:" + frontendUrl + "/admin/imports/" + r.getReceiptCode();
         } catch (InventoryException e) {
             redirect.addFlashAttribute("adminError", e.getMessage());
-            return "redirect:/admin/imports/new";
+            return "redirect:" + frontendUrl + "/admin/imports/new";
         }
     }
 
@@ -112,7 +115,7 @@ public class AdminImportController {
         } catch (InventoryException e) {
             redirect.addFlashAttribute("adminError", e.getMessage());
         }
-        return "redirect:/admin/imports/" + code;
+        return "redirect:" + frontendUrl + "/admin/imports/" + code;
     }
 
     @PostMapping("/{code}/cancel")
@@ -123,7 +126,7 @@ public class AdminImportController {
         } catch (InventoryException e) {
             redirect.addFlashAttribute("adminError", e.getMessage());
         }
-        return "redirect:/admin/imports/" + code;
+        return "redirect:" + frontendUrl + "/admin/imports/" + code;
     }
 
     @PostMapping("/{code}/reverse")
@@ -135,6 +138,6 @@ public class AdminImportController {
         } catch (InventoryException e) {
             redirect.addFlashAttribute("adminError", e.getMessage());
         }
-        return "redirect:/admin/imports/" + code;
+        return "redirect:" + frontendUrl + "/admin/imports/" + code;
     }
 }

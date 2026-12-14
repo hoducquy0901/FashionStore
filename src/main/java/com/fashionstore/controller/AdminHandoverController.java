@@ -6,6 +6,7 @@ import com.fashionstore.service.HandoverExcelService;
 import com.fashionstore.service.HandoverService;
 import java.security.Principal;
 import java.time.LocalDate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ContentDisposition;
@@ -23,6 +24,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/handover")
 public class AdminHandoverController {
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
+
     private static final MediaType XLSX_MEDIA_TYPE = MediaType.parseMediaType(
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
@@ -55,7 +59,7 @@ public class AdminHandoverController {
         } catch (OrderException e) {
             redirect.addFlashAttribute("handoverError", e.getMessage());
         }
-        return "redirect:/admin/handover";
+        return "redirect:" + frontendUrl + "/admin/handover";
     }
 
     @PostMapping("/complete")
@@ -67,7 +71,7 @@ public class AdminHandoverController {
         } catch (OrderException e) {
             redirect.addFlashAttribute("handoverError", e.getMessage());
         }
-        return "redirect:/admin/handover";
+        return "redirect:" + frontendUrl + "/admin/handover";
     }
 
     @GetMapping("/export")

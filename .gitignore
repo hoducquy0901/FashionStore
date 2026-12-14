@@ -1,6 +1,11 @@
 HELP.md
 target/
+frontend/node_modules/
+frontend/dist/
+src/main/resources/static/assets/
+src/main/resources/static/index.html
 .env
+.env.react-spa
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
