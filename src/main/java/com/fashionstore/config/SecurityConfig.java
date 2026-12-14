@@ -20,7 +20,7 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		http.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/", "/login", "/register", "/register/**", "/category/**", "/product/**", "/payment/vnpay/return",
+				.requestMatchers("/", "/login", "/register", "/register/**", "/forgot-password", "/forgot-password/**", "/category/**", "/product/**", "/payment/vnpay/return",
 						"/payment/vnpay/ipn", "/css/**", "/js/**", "/images/**", "/uploads/**", "/error")
 				.permitAll()
 				.requestMatchers("/admin/orders/**", "/admin/imports/**", "/admin/inventory/**",
